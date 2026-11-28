@@ -59,6 +59,6 @@ jobs:
           git log -1 --pretty=%B | grep -v -e '^Co-Authored-By' -e '^Claude-Session' > notes.txt
           gh release create "v1.${{ github.run_number }}" "ZombieNation-1.${{ github.run_number }}.apk" \
             --target "${{ github.sha }}" \
-            --title "Zombie Nation 1.${{ github.run_number }}" \
+            --title "Zombie Nation 1.${{ github.run_number }} (art trial)" \
             --notes-file notes.txt \
-            --latest
+            --prerelease --latest=false
