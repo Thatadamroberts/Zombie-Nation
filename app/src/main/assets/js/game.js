@@ -819,7 +819,7 @@
       this.pickups.push({ type: 'buff', id: ids[(Math.random() * ids.length) | 0], x: e.x + (def.elite ? 30 : 0), y: e.y, life: 20 });
       this.buffCd = this.trait === 'supply' ? 5 : 10;
     }
-    if (ZN.Sprites.has(e.type) && !def.boss) this.effects.push({ kind: 'corpse', e: e, x: e.x, y: e.y, t: 0, T: 0.7, side: Math.cos(e.dir || 0) < 0 ? -1 : 1 });
+    if (ZN.Sprites.has(e.type) && !def.boss) this.effects.push({ kind: 'corpse', e: e, x: e.x, y: e.y, t: 0, T: this.packOn && ZN.Pack.covers(e) ? 3 : 0.7, side: Math.cos(e.dir || 0) < 0 ? -1 : 1 });
     this.emit(e.x, e.y - e.r * 0.3, def.boss ? 30 : 6, def.ranged || def.explodes ? '#9be03a' : '#7a1414', 120, 0.5, def.boss ? 5 : 3);
     if (!this.victory && !def.boss && !def.mini) {
       if (this.waveMods.splitters && (e.role === 'shambler' || e.role === 'brute')) {
@@ -1587,6 +1587,7 @@
   G.render = function () {
     var ctx = this.ctx, p = this.player, k = this.scale * this.dpr;
     var W = this.canvas.width, H = this.canvas.height;
+    this.packOn = ZN.Pack && ZN.Pack.on(this);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = this.style.ground; ctx.fillRect(0, 0, W, H);
     var camX = p.x - this.viewW / 2, camY = p.y - this.viewH / 2;
@@ -1623,7 +1624,7 @@
     if (this.pet && this.pet.y > p.y) ZN.drawPet(this, ctx, this.pet);
     for (i = 0; i < this.projectiles.length; i++) this.drawProjectile(this.projectiles[i]);
     ctx.fillStyle = '#9be03a';
-    for (i = 0; i < this.enemyShots.length; i++) { var s = this.enemyShots[i]; ctx.fillStyle = s.color || '#9be03a'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); }
+    for (i = 0; i < this.enemyShots.length; i++) { var s = this.enemyShots[i]; if (this.packOn && !s.homing && (s.color || '#9be03a') === '#9be03a') { ZN.Pack.vomit(ctx, s, this.time); continue; } ctx.fillStyle = s.color || '#9be03a'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); }
     for (i = 0; i < this.weapons.length; i++) if (ZN.WEAPON_DRAW[this.weapons[i].id]) ZN.WEAPON_DRAW[this.weapons[i].id](this, ctx, this.weapons[i]);
     for (i = 0; i < this.effects.length; i++) { var ek2 = this.effects[i].kind; if (ek2 !== 'splat' && ek2 !== 'corpse') this.drawEffect(this.effects[i]); }
     for (i = 0; i < this.particles.length; i++) {
@@ -1711,14 +1712,17 @@
     var ctx = this.ctx, T = 120, st = this.style;
     var tx0 = Math.floor(camX / T) - 1, tx1 = Math.floor((camX + this.viewW) / T) + 1;
     var ty0 = Math.floor(camY / T) - 1, ty1 = Math.floor((camY + this.viewH) / T) + 1;
+    var pk = this.packOn;
+    if (pk) ZN.Pack.ground(ctx, this, camX, camY);
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       var h = hash(tx, ty, this.seed), x = tx * T, y = ty * T;
-      if (h % 3 === 0) {
+      if (pk) { var bgp = this.bogAt(tx, ty); if (!bgp) continue; }
+      if (!pk && h % 3 === 0) {
         ctx.fillStyle = st.alt;
         ctx.beginPath(); ctx.ellipse(x + (h >> 4) % T, y + (h >> 9) % T, 40 + h % 30, 26 + (h >> 3) % 20, 0, 0, TAU); ctx.fill();
       }
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
-      for (var t = 0; t < 3; t++) { var hh = hash(tx * 7 + t, ty * 13, this.seed); ctx.fillRect(x + hh % T, y + (hh >> 8) % T, 2, 5); }
+      if (!pk) ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      if (!pk) for (var t = 0; t < 3; t++) { var hh = hash(tx * 7 + t, ty * 13, this.seed); ctx.fillRect(x + hh % T, y + (hh >> 8) % T, 2, 5); }
       var bg = this.bogAt(tx, ty);
       if (bg) {
         ctx.fillStyle = '#3a2e1a'; ctx.beginPath(); ctx.ellipse(bg.x, bg.y, bg.rx, bg.ry, 0, 0, TAU); ctx.fill();
@@ -1736,7 +1740,7 @@
     }
     for (tx = tx0; tx <= tx1; tx++) for (ty = ty0; ty <= ty1; ty++) {
       var dc = this.decorAt(tx, ty);
-      if (dc) this.drawDecor(dc.type, dc.x, dc.y, dc.h);
+      if (dc && !(pk && ZN.Pack.decor(ctx, dc.type, dc.x, dc.y, dc.h))) this.drawDecor(dc.type, dc.x, dc.y, dc.h);
     }
     if (camX < 280 && camX + this.viewW > -280 && camY < 0 && camY + this.viewH > -520) ZN.drawLandmark(this, ctx, this.landmark, 0, -250);
   };
@@ -1844,6 +1848,7 @@
 
   G.drawPickup = function (k) {
     var ctx = this.ctx, bob = Math.sin(this.time * 5 + k.x) * 2;
+    if (this.packOn && ZN.Pack.pickup(ctx, k, bob, this.time)) return;
     if (k.type === 'gem') {
       var big = k.v >= 10, mid = k.v >= 3;
       ctx.fillStyle = big ? '#ff4f9a' : mid ? '#4fc3ff' : '#5cff8a';
@@ -1900,7 +1905,7 @@
     if (!def.boss && ZN.Sprites.has(e.type)) {
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + r * 0.9, r * 0.9, r * 0.35, 0, 0, TAU); ctx.fill();
       if (e.windT > 0) { ctx.strokeStyle = 'rgba(255,60,60,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + e.cdx * 260, e.y + e.cdy * 260); ctx.stroke(); }
-      ZN.Sprites.enemy(ctx, e, this.time);
+      if (this.packOn && ZN.Pack.covers(e)) ZN.Pack.enemy(ctx, e, this.time); else ZN.Sprites.enemy(ctx, e, this.time);
       if (def.accessory) ZN.drawAccessory(this, ctx, e);
       else if (def.regional) ZN.drawRegionalFlair(this, ctx, e);
       else if (def.flair) ZN.drawEraFlair(this, ctx, e);
@@ -1968,11 +1973,11 @@
       if (Math.random() < 0.3) this.emit(x + rand(-12, 12), y - 10 + rand(-14, 6), 1, '#ffe27a', 30, 0.5, 2.5, -40);
     } else if (p.hurtT > 0) { o.tint = '#ff2020'; o.tintA = 0.7; o.sx = 1.12; o.sy = 0.9; }
     if (b.doubleSpeed > 0 && p.moving) {
-      ctx.globalAlpha = 0.25; ZN.Sprites.player(ctx, this.char, p, x - p.fx * 16, y - p.fy * 16, this.time, { rot: o.rot, tint: '#5ad1ff', tintA: 1 });
-      ctx.globalAlpha = 0.12; ZN.Sprites.player(ctx, this.char, p, x - p.fx * 30, y - p.fy * 30, this.time, { rot: o.rot, tint: '#5ad1ff', tintA: 1 });
+      ctx.globalAlpha = 0.25; (this.packOn ? ZN.Pack : ZN.Sprites).player(ctx, this.char, p, x - p.fx * 16, y - p.fy * 16, this.time, { rot: o.rot, tint: '#5ad1ff', tintA: 1 });
+      ctx.globalAlpha = 0.12; (this.packOn ? ZN.Pack : ZN.Sprites).player(ctx, this.char, p, x - p.fx * 30, y - p.fy * 30, this.time, { rot: o.rot, tint: '#5ad1ff', tintA: 1 });
       ctx.globalAlpha = 1;
     }
-    ZN.Sprites.player(ctx, this.char, p, x, y, this.time, o);
+    (this.packOn ? ZN.Pack : ZN.Sprites).player(ctx, this.char, p, x, y, this.time, o);
     if (this.dying) return;
     // facing marker
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
@@ -2056,6 +2061,7 @@
     var ctx = this.ctx, a = 1 - f.t / f.T, i;
     switch (f.kind) {
       case 'splat':
+        if (this.packOn) { ZN.Pack.splat(ctx, f, a); break; }
         ctx.globalAlpha = a * 0.6; ctx.fillStyle = '#3d2a1a';
         ctx.beginPath(); ctx.ellipse(f.x, f.y + 4, f.r * 1.2, f.r * 0.6, 0, 0, TAU); ctx.fill(); break;
       case 'slash': {
@@ -2079,6 +2085,7 @@
         ctx.lineTo(f.x, f.y); ctx.stroke();
         ctx.fillStyle = 'rgba(200,220,255,' + (a * 0.5) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); break;
       case 'boom':
+        if (this.packOn) { ZN.Pack.boom(ctx, f, a); break; }
         ctx.globalAlpha = a * 0.7; ctx.fillStyle = f.color || '#ffaa33';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + 0.6 * (1 - a)), 0, TAU); ctx.fill(); break;
       case 'rail':
@@ -2128,7 +2135,7 @@
         break;
       }
       case 'corpse':
-        ZN.Sprites.corpse(ctx, f.e, f.t, f.T, f.side); break;
+        if (this.packOn && ZN.Pack.covers(f.e)) ZN.Pack.corpse(ctx, f.e, f.t, f.T, f.side); else if (f.t < 0.7) ZN.Sprites.corpse(ctx, f.e, f.t, 0.7, f.side); break;
       case 'scratch':
         ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
         for (i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(f.x - 6, f.y + i * 4 - 5); ctx.lineTo(f.x + 6, f.y + i * 4 + 5); ctx.stroke(); }

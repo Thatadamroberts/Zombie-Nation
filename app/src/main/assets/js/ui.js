@@ -51,6 +51,8 @@
     $('btn-shake').textContent = 'Shake: ' + (d.shake !== false ? 'On' : 'Off');
     var m = 'Music: ' + (d.music !== false ? 'On' : 'Off');
     $('btn-music').textContent = m; $('pause-music').textContent = m;
+    var gx = 'Graphics: ' + (d.gfx === 'classic' ? 'Classic' : 'Pack');
+    $('btn-gfx').textContent = gx; $('pause-gfx').textContent = gx;
   }
 
   function fmtDate(d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
@@ -948,6 +950,9 @@
     $('res-ok').onclick = leaveGame;
     var toggleMusic = function () { Save.data.music = Save.data.music === false; Save.save(); updateSoundButtons(); ZN.Music.refresh(); };
     $('btn-music').onclick = toggleMusic; $('pause-music').onclick = toggleMusic;
+    // art trial: switch between the sprite pack and the classic hand-drawn art (Modern era)
+    var toggleGfx = function () { Save.data.gfx = Save.data.gfx === 'classic' ? 'pack' : 'classic'; Save.save(); updateSoundButtons(); if (game) game.render(); };
+    $('btn-gfx').onclick = toggleGfx; $('pause-gfx').onclick = toggleGfx;
     $('btn-backup').onclick = openBackup;
     $('ngplus-btn').onclick = function () {
       var n = (Save.data.ngPlus || 0) + 1;
