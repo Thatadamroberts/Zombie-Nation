@@ -640,6 +640,7 @@
     updateHud(game);
     $('hud-cur').textContent = cur(game.era);
     game.start();
+    ZN.Music.intensity(game.musicIntensity());
     ZN.Music.play(game.eraDef.music || 'battle');
   }
 

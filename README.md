@@ -84,6 +84,8 @@ All sound is generated live in the browser engine (no audio files). It is mixed 
 - There are distinct sounds for wave horns, threat alarms, lieutenants, chests, buffs, heals, revives, shop purchases and achievements.
 - The Sound button cycles Off, Low, Medium and High.
 
+**Music** is adaptive rock, also generated live: distorted power-chord guitars, bass, a rock drum kit and a lead guitar. It builds up through each mission. Early waves have palm-muted chugging, and from half way there are open chords and a driving bass. The final wave adds galloping riffs, crash cymbals and the lead melody. The boss fight is faster, with double-kick drums, a doubled lead and a dark choir pad. Drum fills lead into each step up. Each era has its own flavour: hard rock (Modern), folk-metal with a flute-like lead (Medieval) and cyber-rock with synth arpeggios (Future).
+
 ## Controls
 
 Touch and drag anywhere to move (floating joystick). Weapons fire on their own. The Android back button pauses the game or closes menus.

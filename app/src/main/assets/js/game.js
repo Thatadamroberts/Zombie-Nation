@@ -280,6 +280,12 @@
     window.removeEventListener('resize', this._h.rs);
   };
 
+  // music builds up: 0 early waves, 1 from half way, 2 on the final wave (the boss track takes over after)
+  G.musicIntensity = function () {
+    var w = this.waves, i = this.waveIdx;
+    return i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
+  };
+
   G.start = function () {
     var g = this; this.last = performance.now();
     var tr = ZN.TRAITS[this.trait];
@@ -400,7 +406,7 @@
     if (this.waveTime < this.waveDur) return;
     if (this.waveIdx < this.waves - 1) {
       this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION;
-      ZN.Audio.play('wave');
+      ZN.Audio.play('wave'); ZN.Music.intensity(this.musicIntensity());
       var newMod = this.updateWaveMods();
       this.spawnMini('WAVE ' + (this.waveIdx + 1) + ' / ' + this.waves);
       if (newMod) {

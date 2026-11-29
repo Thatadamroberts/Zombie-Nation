@@ -198,41 +198,163 @@
     menu: { bpm: 76, roots: [45, 41, 38, 40], chords: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]],
       bass: [0, -1, -1, -1, -1, -1, -1, -1, 7, -1, -1, -1, -1, -1, -1, -1], arp: true, kick: 'x...............', snare: '................', hat: '................',
       lead: seq([[76, 8], [72, 8], [69, 8], [72, 8], [74, 8], [77, 8], [76, 12], [0, 4]]), leadVol: 0.05, bassWave: 'triangle' },
-    battle: { bpm: 132, roots: [45, 41, 48, 43, 45, 41, 43, 40],
-      bass: [0, -1, 12, -1, 0, -1, 12, 0, 0, -1, 12, -1, 7, -1, 12, -1],
-      kick: 'x.....x...x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.',
-      lead: seq([[69, 4], [72, 2], [76, 2], [74, 2], [72, 2], [71, 2], [72, 2],
-                 [69, 6], [65, 2], [69, 2], [72, 4], [0, 2],
-                 [67, 4], [72, 2], [76, 2], [79, 4], [76, 2], [72, 2],
-                 [74, 6], [71, 2], [67, 4], [0, 4],
-                 [76, 2], [76, 2], [81, 4], [79, 2], [76, 2], [72, 4],
-                 [77, 4], [76, 2], [72, 2], [69, 4], [72, 4],
-                 [71, 2], [74, 2], [79, 4], [77, 2], [74, 2], [71, 4],
-                 [68, 4], [71, 4], [76, 6], [0, 2]]), leadVol: 0.045, bassWave: 'square' },
-    battle_medieval: { bpm: 116, roots: [38, 36, 34, 33],
-      bass: [0, -1, -1, 7, -1, -1, 0, -1, 12, -1, -1, 7, -1, -1, 0, -1],
-      kick: 'x.......x.......', snare: '....x.......x...', hat: 'x...x...x...x.x.',
-      lead: seq([[74, 4], [77, 2], [76, 2], [74, 4], [69, 4],
-                 [72, 4], [76, 2], [74, 2], [72, 4], [67, 4],
-                 [70, 4], [74, 2], [72, 2], [70, 4], [65, 4],
-                 [69, 4], [73, 4], [76, 4], [81, 4]]), leadVol: 0.06, bassWave: 'triangle', leadWave: 'triangle' },
-    battle_future: { bpm: 138, roots: [40, 36, 43, 38],
-      bass: [0, 12, 0, 12, 0, 12, 7, 12, 0, 12, 0, 12, 3, 12, 7, 12],
-      kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...xx',
-      lead: seq([[76, 2], [79, 2], [83, 4], [81, 2], [79, 2], [76, 4],
-                 [72, 2], [76, 2], [79, 4], [77, 2], [76, 2], [72, 4],
-                 [79, 2], [83, 2], [86, 4], [84, 2], [83, 2], [79, 4],
-                 [74, 2], [78, 2], [81, 4], [83, 4], [86, 4]]), leadVol: 0.035, bassWave: 'sawtooth', leadWave: 'sawtooth' },
-    boss: { bpm: 160, roots: [45, 45, 46, 40],
-      bass: [0, 0, 12, 0, 0, 0, 12, 0, 0, 0, 12, 0, 1, 0, 12, 0],
-      kick: 'x.x.x.x.x.x.x.x.', snare: '....x.......x..x', hat: 'xxxxxxxxxxxxxxxx',
-      lead: seq([[81, 2], [0, 2], [81, 2], [79, 2], [77, 2], [76, 4], [0, 2],
-                 [84, 2], [83, 2], [81, 2], [79, 2], [81, 8],
-                 [82, 4], [81, 2], [79, 2], [77, 4], [74, 4],
-                 [76, 4], [80, 4], [83, 4], [88, 4]]), leadVol: 0.04, bassWave: 'sawtooth' }
+    // ---- adaptive rock tracks: prog = chord root per bar (semitones from key), lead plays from intensity 2
+    battle: { rock: true, bpm: 138, key: 40, prog: [0, 0, -4, -2, 0, 0, 3, 5], leadWave: 'sawtooth', flavour: 'rock',
+      lead: seq([[64, 2], [67, 2], [71, 4], [69, 2], [67, 2], [64, 4], [62, 2], [64, 2], [67, 4], [71, 2], [69, 6],
+                 [72, 4], [71, 2], [69, 2], [67, 4], [64, 4], [66, 2], [67, 2], [69, 4], [71, 8],
+                 [76, 4], [74, 2], [71, 2], [74, 4], [76, 4], [79, 6], [78, 2], [76, 4], [74, 4],
+                 [72, 4], [71, 4], [69, 4], [67, 2], [69, 2], [71, 16]]) },
+    battle_medieval: { rock: true, bpm: 124, key: 38, prog: [0, -2, -4, -5, 0, -2, 3, 2], leadWave: 'triangle', leadVib: 6, flavour: 'folk',
+      lead: seq([[74, 4], [77, 2], [76, 2], [74, 4], [69, 4], [72, 4], [76, 2], [74, 2], [72, 4], [67, 4],
+                 [70, 4], [74, 2], [72, 2], [70, 4], [65, 4], [69, 4], [73, 4], [76, 4], [81, 4],
+                 [81, 2], [79, 2], [77, 2], [76, 2], [74, 4], [72, 4], [74, 2], [76, 2], [77, 4], [76, 4], [74, 4],
+                 [77, 4], [76, 2], [74, 2], [72, 4], [70, 4], [69, 8], [73, 8]]) },
+    battle_future: { rock: true, bpm: 146, key: 40, prog: [0, -4, 3, -2, 0, -4, 5, 3], leadWave: 'sawtooth', flavour: 'cyber',
+      lead: seq([[76, 2], [79, 2], [83, 4], [81, 2], [79, 2], [76, 4], [72, 2], [76, 2], [79, 4], [77, 2], [76, 2], [72, 4],
+                 [79, 2], [83, 2], [86, 4], [84, 2], [83, 2], [79, 4], [74, 2], [78, 2], [81, 4], [83, 4], [86, 4],
+                 [88, 4], [86, 2], [83, 2], [79, 4], [83, 4], [84, 4], [83, 2], [81, 2], [79, 8],
+                 [76, 4], [79, 4], [83, 4], [86, 4], [88, 16]]) },
+    boss: { rock: true, bpm: 164, key: 40, prog: [0, 1, 0, -2, 0, 1, 3, -1], leadWave: 'sawtooth', flavour: 'rock', fixedI: 3,
+      lead: seq([[76, 2], [0, 2], [76, 2], [75, 2], [76, 4], [79, 4], [77, 2], [76, 2], [74, 2], [72, 2], [71, 8],
+                 [76, 2], [0, 2], [76, 2], [75, 2], [76, 4], [83, 4], [82, 2], [81, 2], [79, 2], [77, 2], [76, 8],
+                 [88, 4], [87, 2], [84, 2], [83, 4], [79, 4], [80, 4], [83, 4], [86, 4], [88, 4],
+                 [89, 4], [88, 4], [84, 4], [83, 4], [80, 8], [83, 8]]) }
   };
   function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  var music = { want: null, track: null, step: 0, next: 0, timer: null, gain: null };
+  var music = { want: null, track: null, step: 0, next: 0, timer: null, gain: null, I: 0, pendingI: 0, gtr: null, fill: false };
+
+  // ---------------------------------------------------------------- rock band
+  // guitars share one distortion stage (power chords intermodulate like a real amp)
+  function gtrBus() {
+    if (music.gtr) return music.gtr;
+    var pre = ctx.createGain(), ws = ctx.createWaveShaper(), hp = ctx.createBiquadFilter(), cab = ctx.createBiquadFilter(), mid = ctx.createBiquadFilter(), out = ctx.createGain();
+    var curve = new Float32Array(2048); for (var k = 0; k < 2048; k++) { var x = k / 1024 - 1; curve[k] = Math.tanh(x * 9) * 0.9; }
+    ws.curve = curve; ws.oversample = '2x';
+    pre.gain.value = 1.6; hp.type = 'highpass'; hp.frequency.value = 90;
+    cab.type = 'lowpass'; cab.frequency.value = 3400; cab.Q.value = 0.9;
+    mid.type = 'peaking'; mid.frequency.value = 800; mid.gain.value = -4; mid.Q.value = 1;
+    out.gain.value = 0.085;
+    pre.connect(ws); ws.connect(hp); hp.connect(mid); mid.connect(cab); cab.connect(out); out.connect(music.gain);
+    music.gtr = pre; return pre;
+  }
+  // power chord: root + fifth (+ octave when big). palm = short, muffled chug
+  function chord(root, t, dur, palm, big) {
+    var bus = gtrBus(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = palm ? 700 : 5000;
+    var notes = big ? [0, 7, 12] : [0, 7];
+    notes.forEach(function (n, k) {
+      [-6, 6].forEach(function (det) {
+        var o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mf(root + n); o.detune.value = det + k * 2;
+        o.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+      });
+    });
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(palm ? 0.32 : 0.26, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(palm ? 0.02 : 0.08, t + dur * 0.9); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.04);
+    lp.connect(g); g.connect(bus);
+  }
+  function lead(freq, t, dur, wave, vol, vib) {
+    var o = ctx.createOscillator(), g = ctx.createGain(), ws = ctx.createWaveShaper(), lp = ctx.createBiquadFilter();
+    o.type = wave; o.frequency.setValueAtTime(freq, t);
+    if (dur > 0.18) { var l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = vib || 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(freq * 0.012, t + Math.min(0.3, dur * 0.5)); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + 0.05); }
+    ws.curve = distCurve; lp.type = 'lowpass'; lp.frequency.value = wave === 'triangle' ? 3500 : 2600;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol * 0.8, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    if (wave === 'triangle') o.connect(lp); else { o.connect(ws); ws.connect(lp); }
+    lp.connect(g); g.connect(music.gain); if (revSend) { var rg = ctx.createGain(); rg.gain.value = 0.25; g.connect(rg); rg.connect(revSend); }
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function pad(root, t, dur) {   // dark choir-like pad for the boss
+    [0, 3, 7, 12].forEach(function (n) {
+      [-9, 9].forEach(function (det) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = 'sawtooth'; o.frequency.value = mf(root + 24 + n); o.detune.value = det;
+        lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 2;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.012, t + dur * 0.3); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(lp); lp.connect(g); g.connect(music.gain); if (revSend) g.connect(revSend);
+        o.start(t); o.stop(t + dur + 0.05);
+      });
+    });
+  }
+  function hit(kind, t, vol) {   // rock kit
+    vol = vol || 1;
+    if (kind === 'kick') {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.09);
+      g.gain.setValueAtTime(0.55 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(music.gain); o.start(t); o.stop(t + 0.24);
+      noiseHit(t, 0.012, 0.12 * vol, 4000, 'bandpass'); return;
+    }
+    if (kind === 'snare') {
+      var so = ctx.createOscillator(), sg = ctx.createGain();
+      so.type = 'triangle'; so.frequency.setValueAtTime(230, t); so.frequency.exponentialRampToValueAtTime(160, t + 0.08);
+      sg.gain.setValueAtTime(0.18 * vol, t); sg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      so.connect(sg); sg.connect(music.gain); so.start(t); so.stop(t + 0.12);
+      noiseHit(t, 0.16, 0.28 * vol, 2200, 'bandpass', true); return;
+    }
+    if (kind === 'hat') { noiseHit(t, 0.03, 0.06 * vol, 8000, 'highpass'); return; }
+    if (kind === 'ohat') { noiseHit(t, 0.18, 0.05 * vol, 7000, 'highpass'); return; }
+    if (kind === 'crash') { noiseHit(t, 1.4, 0.13 * vol, 5000, 'highpass', true); return; }
+    if (kind === 'ride') { noiseHit(t, 0.35, 0.05 * vol, 9000, 'bandpass', true); return; }
+    if (kind === 'tom' || kind === 'ltom') {
+      var to = ctx.createOscillator(), tg = ctx.createGain(), f0 = kind === 'tom' ? 180 : 110;
+      to.frequency.setValueAtTime(f0, t); to.frequency.exponentialRampToValueAtTime(f0 * 0.6, t + 0.2);
+      tg.gain.setValueAtTime(0.32 * vol, t); tg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      to.connect(tg); tg.connect(music.gain); to.start(t); to.stop(t + 0.3);
+    }
+  }
+  function noiseHit(t, dur, vol, f, type, rev) {
+    var src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; fl.Q.value = type === 'bandpass' ? 0.9 : 0.7;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(music.gain); if (rev && revSend) { var rg = ctx.createGain(); rg.gain.value = 0.3; g.connect(rg); rg.connect(revSend); }
+    src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.02);
+  }
+  // per-intensity parts (16 steps): guitar O = open chord, P = palm chug; drums
+  var RIFF = ['O.P.P.P.O.P.P.P.', 'O.PPP.PPO.PPO.P.', 'OPPPOPPPOPPPOPOP', 'OPPPOPPPOPOPOPPP'];
+  var KICK = ['x.......x.......', 'x.....x.x.......', 'x.x...x.x.x...x.', 'xxxxxxxxxxxxxxxx'];
+  var HATS = ['x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.xo', 'r.r.r.r.r.r.r.r.'];
+  var FILL = { 12: 'snare', 13: 'tom', 14: 'ltom', 15: 'snare' };
+  function scheduleRock(tr, step, t) {
+    var bar = Math.floor(step / 16), i = step % 16;
+    if (i === 0 && music.pendingI !== music.I) { var up = music.pendingI > music.I; music.I = music.pendingI; if (up) hit('crash', t); }
+    var I = tr.fixedI != null ? tr.fixedI : music.I;
+    var bpmMul = I >= 3 && tr.fixedI == null ? 1.08 : 1, sd = 60 / (tr.bpm * bpmMul) / 4;
+    var root = tr.key + tr.prog[bar % tr.prog.length];
+    // a fill in the last beat before the intensity rises
+    var filling = i >= 12 && music.pendingI > music.I;
+    // guitars
+    var rf = RIFF[I], ch = rf.charAt(i);
+    if (ch !== '.') {
+      var len = 1; while (len < 8 && rf.charAt((i + len) % 16) === '.') len++;
+      chord(root + 12, t, ch === 'O' ? sd * len * 0.95 : sd * 0.9, ch === 'P', I >= 2 && ch === 'O');
+    }
+    // bass follows the guitar root
+    if (I === 0 ? i % 4 === 0 : i % 2 === 0) note(mf(root), t, sd * (I === 0 ? 3.5 : 1.8), 'sawtooth', 0.075);
+    // drums
+    if (filling && FILL[i]) hit(FILL[i], t, 1);
+    else {
+      if (KICK[I].charAt(i) === 'x') hit('kick', t, I === 3 && i % 4 ? 0.7 : 1);
+      if (i === 4 || i === 12) hit('snare', t);
+      var hc = HATS[I].charAt(i);
+      if (hc === 'x') hit('hat', t); else if (hc === 'o') hit('ohat', t); else if (hc === 'r') hit('ride', t);
+    }
+    if (i === 0 && ((I >= 2 && bar % 4 === 0) || (I === 3 && bar % 2 === 0))) hit('crash', t, 0.8);
+    // era flavour
+    if (tr.flavour === 'cyber' && I >= 1) { var arpN = [0, 7, 12, 15][i % 4]; note(mf(root + 36 + arpN), t, sd * 0.8, 'square', 0.022); }
+    if (tr.flavour === 'folk' && I <= 1 && i % 8 === 0) note(mf(root + 24 + (i ? 7 : 0)), t, sd * 7, 'triangle', 0.03);
+    if (I === 3 && i === 0) pad(root, t, sd * 16);
+    // lead guitar from the final wave on (doubled an octave up for the boss)
+    if (I >= 2) {
+      var li = step % tr.lead.length, ln = tr.lead[li];
+      if (ln > 0) {
+        var ll = 1; while (tr.lead[(li + ll) % tr.lead.length] === -1 && ll < 16) ll++;
+        lead(mf(ln), t, sd * ll * 0.95, tr.leadWave, tr.leadWave === 'triangle' ? 0.06 : 0.035, tr.leadVib);
+        if (I === 3) lead(mf(ln + 12), t, sd * ll * 0.95, tr.leadWave === 'triangle' ? 'square' : 'triangle', 0.018, tr.leadVib);
+      }
+    } else if (I === 1 && tr.flavour !== 'folk' && i === 0 && bar % 2 === 0) {
+      lead(mf(root + 36), t, sd * 14, 'triangle', 0.02);   // a soft sustained note hints at the melody to come
+    }
+    return sd;
+  }
 
   function note(freq, t, dur, type, vol) {
     var o = ctx.createOscillator(), g = ctx.createGain();
@@ -257,6 +379,7 @@
     src.buffer = buf; src.connect(f); f.connect(gg); gg.connect(music.gain); src.start(t);
   }
   function scheduleStep(tr, step, t) {
+    if (tr.rock) return scheduleRock(tr, step, t);
     var sd = 60 / tr.bpm / 4, bar = Math.floor(step / 16) % tr.roots.length, i = step % 16, root = tr.roots[bar];
     if (tr.bass[i] >= 0) note(mf(root + tr.bass[i]), t, sd * 1.8, tr.bassWave, 0.07);
     if (tr.arp) { var ch = tr.chords[bar], seqA = [0, 1, 2, 1]; note(mf(ch[seqA[i % 4]] + 12), t, sd * 1.5, 'triangle', 0.04); }
@@ -268,24 +391,28 @@
       var len = 1; while (tr.lead[(li + len) % tr.lead.length] === -1 && len < 16) len++;
       note(mf(ln), t, sd * len * 0.95, tr.leadWave || 'square', tr.leadVol);
     }
+    return sd;
   }
   function tick() {
     var tr = TRACKS[music.track];
     if (!tr || !ctx) return;
     if (music.next < ctx.currentTime - 0.25) music.next = ctx.currentTime + 0.05;
     while (music.next < ctx.currentTime + 0.15) {
-      scheduleStep(tr, music.step, music.next);
-      music.step++; music.next += 60 / tr.bpm / 4;
+      var sd = scheduleStep(tr, music.step, music.next);
+      music.step++; music.next += sd;
     }
   }
   function startMusic() {
     if (!music.want || !ZN.Save.data.music || !ensure() || ctx.state !== 'running') return;
     if (music.track === music.want && music.timer) return;
-    if (!music.gain) { music.gain = ctx.createGain(); music.gain.gain.value = 0.55; music.gain.connect(master); }
-    music.track = music.want; music.step = 0; music.next = ctx.currentTime + 0.06;
+    if (!music.gain) { music.gain = ctx.createGain(); music.gain.gain.value = 0.9; music.gain.connect(master); }
+    music.track = music.want; music.step = 0; music.next = ctx.currentTime + 0.06; music.I = music.pendingI;
+    if (TRACKS[music.track] && TRACKS[music.track].fixedI != null) setTimeout(function () { if (ctx) hit('crash', ctx.currentTime + 0.07); }, 0);
     if (!music.timer) music.timer = setInterval(tick, 30);
   }
   ZN.Music = {
+    // 0 early waves, 1 middle, 2 final wave, 3 overrun (applies from the next bar, with a drum fill)
+    intensity: function (n) { music.pendingI = Math.max(0, Math.min(3, n)); if (!music.track) music.I = music.pendingI; },
     play: function (name) { music.want = name; if (music.track !== name) { music.track = null; } startMusic(); },
     stop: function () { music.want = null; music.track = null; if (music.timer) { clearInterval(music.timer); music.timer = null; } },
     refresh: function () { if (ZN.Save.data.music) { var w = music.want; music.track = null; music.want = w; startMusic(); } else { var keep = music.want; ZN.Music.stop(); music.want = keep; } }
@@ -313,6 +440,7 @@
       try { S[name](); } catch (e) { /* ignore audio errors */ }
     },
     setVolume: function (v) { if (sfxBus) sfxBus.gain.value = v; },
+    _music: function () { return music; },
     _debug: function () { ensure(); return { ctx: ctx, master: master, S: S, voices: function () { return voices; } }; }
   };
 })(window.ZN);
