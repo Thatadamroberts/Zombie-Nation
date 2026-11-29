@@ -84,7 +84,12 @@ All sound is generated live in the browser engine (no audio files). It is mixed 
 - There are distinct sounds for wave horns, threat alarms, lieutenants, chests, buffs, heals, revives, shop purchases and achievements.
 - The Sound button cycles Off, Low, Medium and High.
 
-**Music** is adaptive rock, also generated live: distorted power-chord guitars, bass, a rock drum kit and a lead guitar. It builds up through each mission. Early waves have palm-muted chugging, and from half way there are open chords and a driving bass. The final wave adds galloping riffs, crash cymbals and the lead melody. The boss fight is faster, with double-kick drums, a doubled lead and a dark choir pad. Drum fills lead into each step up. Each era has its own flavour: hard rock (Modern), folk-metal with a flute-like lead (Medieval) and cyber-rock with synth arpeggios (Future).
+**Music** is adaptive rock, also generated live: distorted power-chord guitars, bass, a rock drum kit and a lead guitar. It builds up through each mission. Early waves have palm-muted chugging, and from half way there are open chords and a driving bass. The final wave adds galloping riffs, crash cymbals and the lead melody. The boss fight is faster, with double-kick drums, a doubled lead and a dark choir pad. Drum fills lead into each step up. Each era has two themes in its own flavour: hard rock (Modern), folk-metal with a flute-like lead (Medieval) and cyber-rock with synth arpeggios (Future). The county's conditions and the season can change the music:
+  - Sea Fret and Blackout: a slow, eerie track with a music box and ghostly choir that erupts into metal on the final wave, plus a dark boss theme.
+  - Thunderstorm and Bonfire Night: fast thrash with tremolo picking and rolling thunder.
+  - Boggy Ground and Gas Leak: slow, crushing sludge (also with the dark boss theme).
+  - Hidden Hoard, Supply Drops and Easter: bright, fast major-key punk.
+  - Halloween: the eerie track with a spooky organ. Christmas: sleigh-bell rock.
 
 ## Controls
 

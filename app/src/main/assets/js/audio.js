@@ -218,7 +218,59 @@
       lead: seq([[76, 2], [0, 2], [76, 2], [75, 2], [76, 4], [79, 4], [77, 2], [76, 2], [74, 2], [72, 2], [71, 8],
                  [76, 2], [0, 2], [76, 2], [75, 2], [76, 4], [83, 4], [82, 2], [81, 2], [79, 2], [77, 2], [76, 8],
                  [88, 4], [87, 2], [84, 2], [83, 4], [79, 4], [80, 4], [83, 4], [86, 4], [88, 4],
-                 [89, 4], [88, 4], [84, 4], [83, 4], [80, 8], [83, 8]]) }
+                 [89, 4], [88, 4], [84, 4], [83, 4], [80, 8], [83, 8]]) },
+    // ---- variety: a second theme per era, plus tracks for county conditions and seasons
+    battle_b: { rock: true, bpm: 150, key: 45, prog: [0, 0, -2, -4, 0, 0, -5, -2], leadWave: 'sawtooth', flavour: 'rock',
+      lead: seq([[76, 2], [74, 2], [72, 2], [74, 2], [76, 4], [81, 4], [79, 2], [76, 2], [74, 2], [72, 2], [74, 8],
+                 [72, 2], [74, 2], [76, 2], [79, 2], [81, 4], [84, 4], [83, 4], [81, 4], [79, 4], [76, 4]]) },
+    battle_medieval_b: { rock: true, bpm: 132, key: 40, prog: [0, -2, 0, -5, 0, -2, 3, 5], leadWave: 'triangle', leadVib: 6, flavour: 'folk',
+      lead: seq([[76, 2], [79, 2], [81, 2], [83, 4], [81, 2], [79, 2], [78, 2], [76, 4], [74, 4], [76, 8],
+                 [79, 2], [81, 2], [83, 2], [86, 4], [85, 2], [83, 2], [81, 2], [83, 4], [81, 2], [79, 2], [76, 8]]) },
+    battle_future_b: { rock: true, bpm: 154, key: 38, prog: [0, 3, -2, 5, 0, 3, 7, 5], leadWave: 'sawtooth', flavour: 'cyber',
+      lead: seq([[86, 2], [84, 2], [81, 2], [79, 2], [81, 4], [77, 4], [79, 2], [81, 2], [84, 4], [81, 8],
+                 [74, 2], [77, 2], [79, 2], [81, 2], [84, 4], [86, 4], [89, 4], [88, 4], [86, 8]]) },
+    // fog, blackout, restless graves: slow and eerie (music box and ghostly pad), still erupts into metal on the final wave
+    spooky: { rock: true, bpm: 92, key: 38, prog: [0, 1, 0, -2, 0, 1, 3, 1], leadWave: 'triangle', leadVib: 4, flavour: 'spooky', padFrom: 0, musicbox: true, halfUpTo: 1,
+      riff: ['O...............', 'O.......O.......', 'O.P.P.P.O.P.P.PP', 'OPPPOPPPOPOPOPPP'],
+      kick: ['x...............', 'x.......x.......', 'x...x...x...x.x.', 'xxxxxxxxxxxxxxxx'],
+      hats: ['........o.......', '....r.......r...', 'x.x.x.x.x.x.x.xo', 'r.r.r.r.r.r.r.r.'],
+      lead: seq([[74, 4], [75, 4], [74, 4], [70, 4], [74, 4], [77, 4], [75, 8], [74, 4], [75, 4], [79, 4], [77, 4], [75, 4], [74, 4], [73, 8],
+                 [81, 6], [79, 2], [77, 4], [75, 4], [77, 4], [75, 4], [74, 8], [70, 4], [74, 4], [75, 4], [77, 4], [74, 16]]) },
+    spooky_halloween: { rock: true, bpm: 96, key: 37, prog: [0, 1, 0, -2, 0, 1, 3, 6], leadWave: 'triangle', leadVib: 4, flavour: 'spooky', padFrom: 0, musicbox: true, organ: true, halfUpTo: 1,
+      riff: ['O...............', 'O.......O.......', 'O.P.P.P.O.P.P.PP', 'OPPPOPPPOPOPOPPP'],
+      kick: ['x...............', 'x.......x.......', 'x...x...x...x.x.', 'xxxxxxxxxxxxxxxx'],
+      hats: ['........o.......', '....r.......r...', 'x.x.x.x.x.x.x.xo', 'r.r.r.r.r.r.r.r.'],
+      lead: seq([[73, 4], [74, 4], [73, 4], [69, 4], [73, 4], [76, 4], [74, 8], [73, 4], [74, 4], [78, 4], [76, 4], [74, 4], [73, 4], [72, 8],
+                 [80, 6], [78, 2], [76, 4], [74, 4], [76, 4], [74, 4], [73, 8], [69, 4], [73, 4], [74, 4], [76, 4], [73, 16]]) },
+    // thunderstorm (and Bonfire Night): fast thrash with tremolo picking and rolling thunder
+    thrash: { rock: true, bpm: 176, key: 40, prog: [0, 0, 1, 0, 0, 0, 3, 1], leadWave: 'sawtooth', flavour: 'rock', thunder: true,
+      riff: ['P.P.P.P.P.P.P.P.', 'PPPPPPPPOPPPPPPP', 'PPPPOPPPPPPPOPOP', 'PPPPPPPPPPPPPPPP'],
+      kick: ['x...x...x...x...', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'],
+      hats: ['x.x.x.x.x.x.x.x.', 'r.r.r.r.r.r.r.r.', 'r.r.r.r.r.r.r.r.', 'r.r.r.r.r.r.r.r.'],
+      lead: seq([[76, 2], [77, 2], [76, 2], [74, 2], [76, 4], [71, 4], [72, 2], [74, 2], [76, 2], [77, 2], [79, 8],
+                 [76, 2], [77, 2], [79, 2], [81, 2], [83, 4], [84, 4], [83, 2], [81, 2], [79, 2], [77, 2], [76, 8]]) },
+    // boggy ground and gas leaks: slow, crushing sludge
+    doom: { rock: true, bpm: 84, key: 36, prog: [0, 0, -2, 1, 0, 0, 3, 1], leadWave: 'sawtooth', flavour: 'rock', padFrom: 2, halfUpTo: 2,
+      riff: ['O.......O.......', 'O.....O.O.......', 'O.P.O.P.O.PPO...', 'OPPPOPPPOPOPOPPP'],
+      kick: ['x.......x.......', 'x.....x.x.......', 'x.x...x.x.x...x.', 'xxxxxxxxxxxxxxxx'],
+      hats: ['r.......r.......', 'r...r...r...r...', 'r.r.r.r.r.r.r.r.', 'r.r.r.r.r.r.r.r.'],
+      lead: seq([[72, 8], [75, 8], [77, 8], [75, 4], [73, 4], [72, 8], [70, 8], [67, 16]]) },
+    // hidden hoards and supply drops (and Easter): bright, fast punk rock in a major key
+    punk: { rock: true, bpm: 172, key: 43, prog: [0, 5, 7, 5, 0, 5, -3, 7], leadWave: 'square', flavour: 'rock', major: true,
+      riff: ['O.O.O.O.O.O.O.O.', 'O.O.O.O.O.O.OOO.', 'OOOOOOOOOOOOOOOO', 'OOOOOOOOOOOOOOOO'],
+      kick: ['x...x...x...x...', 'x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx'],
+      lead: seq([[79, 4], [78, 2], [76, 2], [74, 4], [71, 4], [72, 4], [74, 2], [76, 2], [74, 8],
+                 [79, 4], [81, 2], [83, 2], [81, 4], [79, 4], [76, 4], [78, 4], [79, 8]]) },
+    // Christmas: sleigh-bell rock (Jingle Bells is public domain)
+    jingle: { rock: true, bpm: 150, key: 43, prog: [0, 0, 5, 0, 7, 5, 0, 7], leadWave: 'square', flavour: 'rock', major: true, bells: true,
+      riff: ['O...O...O...O...', 'O.O.O.O.O.O.O.O.', 'O.OOO.OOO.OOO.OO', 'OOOOOOOOOOOOOOOO'],
+      lead: seq([[71, 2], [71, 2], [71, 4], [71, 2], [71, 2], [71, 4], [71, 2], [74, 2], [67, 3], [69, 1], [71, 8],
+                 [72, 2], [72, 2], [72, 3], [72, 1], [72, 2], [71, 2], [71, 2], [71, 1], [71, 1], [71, 2], [69, 2], [69, 2], [71, 2], [69, 4], [74, 4]]) },
+    // boss for the eerie and sludgy counties
+    boss_dark: { rock: true, bpm: 112, key: 38, prog: [0, 1, 0, -1, 0, 1, 3, 6], leadWave: 'sawtooth', flavour: 'spooky', fixedI: 3, padFrom: 0,
+      riff: ['O...............', 'O.......O.......', 'O.P.P.P.O.P.P.PP', 'O...OPPPO...OPOP'],
+      lead: seq([[74, 4], [75, 4], [74, 2], [73, 2], [74, 4], [86, 8], [84, 4], [82, 4], [81, 8], [80, 4], [81, 4],
+                 [75, 4], [74, 4], [73, 8], [74, 16]]) }
   };
   function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   var music = { want: null, track: null, step: 0, next: 0, timer: null, gain: null, I: 0, pendingI: 0, gtr: null, fill: false };
@@ -262,8 +314,8 @@
     lp.connect(g); g.connect(music.gain); if (revSend) { var rg = ctx.createGain(); rg.gain.value = 0.25; g.connect(rg); rg.connect(revSend); }
     o.start(t); o.stop(t + dur + 0.05);
   }
-  function pad(root, t, dur) {   // dark choir-like pad for the boss
-    [0, 3, 7, 12].forEach(function (n) {
+  function pad(root, t, dur, major) {   // dark choir-like pad for the boss
+    [0, major ? 4 : 3, 7, 12].forEach(function (n) {
       [-9, 9].forEach(function (det) {
         var o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
         o.type = 'sawtooth'; o.frequency.value = mf(root + 24 + n); o.detune.value = det;
@@ -301,6 +353,14 @@
       to.connect(tg); tg.connect(music.gain); to.start(t); to.stop(t + 0.3);
     }
   }
+  function jingleBell(t, accent) {   // sleigh bells: a few bright shimmering partials plus a rattle
+    [5274, 6645, 7902].forEach(function (f, k) {
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * (0.99 + Math.random() * 0.02);
+      g.gain.setValueAtTime((accent ? 0.012 : 0.007) / (k + 1), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(g); g.connect(music.gain); o.start(t); o.stop(t + 0.27);
+    });
+    noiseHit(t, 0.09, accent ? 0.07 : 0.045, 9000, 'highpass');
+  }
   function noiseHit(t, dur, vol, f, type, rev) {
     var src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
     src.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; fl.Q.value = type === 'bandpass' ? 0.9 : 0.7;
@@ -322,7 +382,7 @@
     // a fill in the last beat before the intensity rises
     var filling = i >= 12 && music.pendingI > music.I;
     // guitars
-    var rf = RIFF[I], ch = rf.charAt(i);
+    var rf = (tr.riff || RIFF)[I], ch = rf.charAt(i);
     if (ch !== '.') {
       var len = 1; while (len < 8 && rf.charAt((i + len) % 16) === '.') len++;
       chord(root + 12, t, ch === 'O' ? sd * len * 0.95 : sd * 0.9, ch === 'P', I >= 2 && ch === 'O');
@@ -332,16 +392,21 @@
     // drums
     if (filling && FILL[i]) hit(FILL[i], t, 1);
     else {
-      if (KICK[I].charAt(i) === 'x') hit('kick', t, I === 3 && i % 4 ? 0.7 : 1);
-      if (i === 4 || i === 12) hit('snare', t);
-      var hc = HATS[I].charAt(i);
-      if (hc === 'x') hit('hat', t); else if (hc === 'o') hit('ohat', t); else if (hc === 'r') hit('ride', t);
+      if ((tr.kick || KICK)[I].charAt(i) === 'x') hit('kick', t, I === 3 && i % 4 ? 0.7 : 1);
+      if (tr.halfUpTo != null && I <= tr.halfUpTo) { if (i === 8) hit('snare', t); }   // half-time feel
+      else if (i === 4 || i === 12) hit('snare', t);
+      var hc = (tr.hats || HATS)[I].charAt(i);
+      if (tr.bells && (hc === 'x' || i % 2 === 0)) jingleBell(t, i % 4 === 0);
+      else if (hc === 'x') hit('hat', t); else if (hc === 'o') hit('ohat', t); else if (hc === 'r') hit('ride', t);
     }
+    if (tr.thunder && i === 0 && bar % 4 === 2) noiseHit(t, 2.6, 0.16, 180, 'lowpass', true);   // rolling thunder
+    if (tr.musicbox && I <= 1) { var mb = [0, 3, 7, 12, 15, 12, 7, 3][(i >> 1) % 8]; if (i % 2 === 0) note(mf(root + 48 + mb), t, sd * 3, 'triangle', 0.028); }
+    if (tr.organ && i === 0) [0, 3, 7].forEach(function (n) { note(mf(root + 24 + n), t, sd * 15, 'square', 0.012); });
     if (i === 0 && ((I >= 2 && bar % 4 === 0) || (I === 3 && bar % 2 === 0))) hit('crash', t, 0.8);
     // era flavour
     if (tr.flavour === 'cyber' && I >= 1) { var arpN = [0, 7, 12, 15][i % 4]; note(mf(root + 36 + arpN), t, sd * 0.8, 'square', 0.022); }
     if (tr.flavour === 'folk' && I <= 1 && i % 8 === 0) note(mf(root + 24 + (i ? 7 : 0)), t, sd * 7, 'triangle', 0.03);
-    if (I === 3 && i === 0) pad(root, t, sd * 16);
+    if (I >= (tr.padFrom != null ? tr.padFrom : 3) && i === 0) pad(root, t, sd * 16, tr.major);
     // lead guitar from the final wave on (doubled an octave up for the boss)
     if (I >= 2) {
       var li = step % tr.lead.length, ln = tr.lead[li];

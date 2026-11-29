@@ -286,6 +286,20 @@
     return i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
   };
 
+  // which track suits this mission: seasons first, then the county's condition, else one of the era's two themes
+  G.musicTrack = function () {
+    var t = this.trait, se = this.season && this.season.id;
+    if (se === 'halloween') return 'spooky_halloween';
+    if (se === 'christmas') return 'jingle';
+    if (t === 'fog' || t === 'night' || this.mods.fog) return 'spooky';
+    if (t === 'storm' || se === 'bonfire') return 'thrash';
+    if (t === 'bog' || t === 'bloaters') return 'doom';
+    if (t === 'treasure' || t === 'supply' || se === 'easter') return 'punk';
+    var base = this.eraDef.music || 'battle';
+    return (this.seed >>> 3) % 2 ? base + '_b' : base;
+  };
+  G.bossMusic = function () { return /spooky|doom/.test(this.musicTrack()) ? 'boss_dark' : 'boss'; };
+
   G.start = function () {
     var g = this; this.last = performance.now();
     var tr = ZN.TRAITS[this.trait];
@@ -429,7 +443,7 @@
       this.banner(bd.name.toUpperCase(), 'Slay the horde boss to liberate ' + this.county.name);
       this.juice(12, 160);
       ZN.Audio.play('boss');
-      ZN.Music.play('boss');
+      ZN.Music.play(this.bossMusic());
     }
   };
 
