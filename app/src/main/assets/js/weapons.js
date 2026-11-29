@@ -681,45 +681,47 @@
   };
 
   // Persistent visuals for auras and orbiting weapons (drawn every frame)
-  function drawAura(g, ctx, w, fill, stroke) {
+  function drawAura(g, ctx, w, fill, stroke) {   // a softly lit dome of effect around the player
     if (!w.R) return;
-    var p = g.player, pulse = 1 + Math.sin(g.time * 4) * 0.03;
-    ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(p.x, p.y, w.R * pulse, 0, TAU); ctx.fill();
+    var FX = ZN.FX, p = g.player, pulse = 1 + Math.sin(g.time * 4) * 0.03, R = w.R * pulse;
+    var key = 'aura|' + fill + stroke, dome = FX.make(key, 64, 64, function (x) {
+      var gr = x.createRadialGradient(0, 0, 4, 0, 0, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.62, fill); gr.addColorStop(0.92, stroke); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 32, 0, TAU); x.fill();
+    });
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, 0.85); FX.put(ctx, dome, 0, 0, 0, R / 32); ctx.restore();
     ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -g.time * 20;
-    ctx.beginPath(); ctx.arc(p.x, p.y, w.R * pulse, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = stroke;
-    for (var i = 0; i < 6; i++) {
-      var a = g.time * 0.8 + i * 1.05, r = w.R * (0.4 + 0.5 * ((g.time * 0.3 + i * 0.17) % 1));
-      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 2.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, R, R * 0.85, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    for (var i = 0; i < 7; i++) {   // motes rising through the field
+      var a = g.time * 0.8 + i * 0.9, r = R * (0.3 + 0.6 * ((g.time * 0.3 + i * 0.17) % 1)), h = ((g.time * 0.6 + i * 0.31) % 1);
+      ctx.globalAlpha = 1 - h; ctx.fillStyle = stroke; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.85 - h * 14, 2.2, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+
+  function drawOrbit(g, ctx, w, saw) {   // spinning metal discs with motion trails and ground shadows
+    if (!w.active || !w.n) return;
+    var FX = ZN.FX, p = g.player, disc = FX.SPR.disc(saw);
+    for (var i = 0; i < w.n; i++) {
+      var a = w.ang + i * TAU / w.n, x = p.x + Math.cos(a) * w.R, y = p.y + Math.sin(a) * w.R;
+      FX.shadowAt(ctx, x + 3, y + 14, saw ? 26 : 20, 0.7);
+      ctx.strokeStyle = 'rgba(220,230,240,0.25)'; ctx.lineWidth = saw ? 10 : 7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(p.x, p.y, w.R, a - 0.45, a - 0.05); ctx.stroke(); ctx.lineCap = 'butt';
+      FX.put(ctx, disc, x, y, g.time * (saw ? 20 : 10), 1);
     }
   }
 
-  function drawOrbit(g, ctx, w, saw) {
-    if (!w.active || !w.n) return;
-    var p = g.player;
-    for (var i = 0; i < w.n; i++) {
-      var a = w.ang + i * TAU / w.n, x = p.x + Math.cos(a) * w.R, y = p.y + Math.sin(a) * w.R;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(g.time * (saw ? 20 : 10));
-      ctx.fillStyle = saw ? '#c7ced6' : '#aab3bd'; ctx.beginPath();
-      if (saw) {
-        for (var k = 0; k < 16; k++) { var r = k % 2 ? 10 : 15, aa = k * TAU / 16; ctx.lineTo(Math.cos(aa) * r, Math.sin(aa) * r); }
-        ctx.closePath();
-      } else ctx.arc(0, 0, 11, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = '#5b636c'; ctx.beginPath(); ctx.arc(0, 0, saw ? 5 : 6, 0, TAU); ctx.fill();
-      if (!saw) { ctx.fillStyle = '#dfe5ea'; for (var j = 0; j < 5; j++) { ctx.beginPath(); ctx.arc(Math.cos(j * 1.256) * 8, Math.sin(j * 1.256) * 8, 1.5, 0, TAU); ctx.fill(); } }
-      ctx.restore();
-    }
-  }
 
   function drawMines(g, ctx, w) {
     if (!w.mines) return;
+    var FX = ZN.FX, spr = FX.SPR.mine();
     w.mines.forEach(function (m) {
-      ctx.fillStyle = '#3a4a2a'; ctx.beginPath(); ctx.ellipse(m.x, m.y, 8, 5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#5a6a3a'; ctx.beginPath(); ctx.ellipse(m.x, m.y - 1.5, 5, 3, 0, 0, TAU); ctx.fill();
-      if (m.arm <= 0 && Math.floor(g.time * 4 + m.x) % 2) { ctx.fillStyle = '#ff3030'; ctx.beginPath(); ctx.arc(m.x, m.y - 2, 1.8, 0, TAU); ctx.fill(); }
+      FX.put(ctx, spr, m.x, m.y, 0, 1);
+      if (m.arm <= 0 && Math.floor(g.time * 4 + m.x) % 2) FX.add(ctx, function () { FX.put(ctx, FX.glow('#ff3030', 16), m.x, m.y - 3, 0, 0.45, 1); });
     });
   }
+
   function drawBeams(g, ctx, w, evo) {
     if (!w.L) return;
     var p = g.player;
@@ -748,39 +750,90 @@
 
   function drawFlail(g, ctx, w) {
     if (!w.n) return;
-    var p = g.player;
+    var FX = ZN.FX, p = g.player, ball = FX.SPR.spiked();
     for (var i = 0; i < w.n; i++) {
       var a = w.ang + i * TAU / w.n, x = p.x + Math.cos(a) * w.R, y = p.y + Math.sin(a) * w.R;
-      ctx.strokeStyle = '#6a6e74'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.moveTo(p.x, p.y - 4); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#8a9098';
-      ctx.beginPath(); for (var k = 0; k < 16; k++) { var r = k % 2 ? 9 : 14, aa = k * TAU / 16 + g.time * 6; ctx.lineTo(x + Math.cos(aa) * r, y + Math.sin(aa) * r); } ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#b0b8c0'; ctx.beginPath(); ctx.arc(x - 2, y - 2, 4, 0, TAU); ctx.fill();
+      FX.shadowAt(ctx, x + 3, y + 16, 26, 0.7);
+      for (var k = 1; k < 7; k++) {   // shaded chain links
+        var t = k / 7, lx = p.x + (x - p.x) * t, ly = p.y - 4 + (y - p.y + 4) * t;
+        ctx.fillStyle = k % 2 ? '#9aa2ac' : '#5a626c'; ctx.beginPath(); ctx.ellipse(lx, ly, 2.4, 1.6, a + (k % 2) * 1.57, 0, TAU); ctx.fill();
+      }
+      FX.put(ctx, ball, x, y, g.time * 6, 1);
     }
   }
 
+
   function drawDrones(g, ctx, w) {
     if (!w.turrets) return;
+    var FX = ZN.FX;
     w.turrets.forEach(function (t) {
       var x = t.x, y = t.y - 18 + Math.sin(g.time * 6 + t.slot) * 3;
-      ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(t.x, t.y + 6, 7, 2.5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#c8d0dc'; ctx.beginPath(); ctx.ellipse(x, y, 8, 4, 0, 0, TAU); ctx.fill();
+      FX.shadowAt(ctx, t.x, t.y + 6, 16, 0.8);
       ctx.fillStyle = '#3a4250'; ctx.fillRect(x - 12, y - 2, 24, 2);
-      ctx.fillStyle = 'rgba(200,220,255,0.5)'; ctx.beginPath(); ctx.ellipse(x - 12, y - 2, 4, 1.2, g.time * 30, 0, TAU); ctx.ellipse(x + 12, y - 2, 4, 1.2, -g.time * 30, 0, TAU); ctx.fill();
-      ctx.fillStyle = t.recoil > 0 ? '#ffffff' : '#3af0ff'; ctx.beginPath(); ctx.arc(x, y + 1, 2.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(200,220,255,0.45)'; ctx.beginPath(); ctx.ellipse(x - 12, y - 2, 4.5, 1.3, g.time * 30, 0, TAU); ctx.ellipse(x + 12, y - 2, 4.5, 1.3, -g.time * 30, 0, TAU); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55); FX.put(ctx, FX.sphere('#c8d0dc', 8), 0, 0, 0, 1); ctx.restore();
+      FX.add(ctx, function () { FX.put(ctx, FX.glow(t.recoil > 0 ? '#ffffff' : '#3af0ff', 16), x, y + 1.5, 0, 0.35, 1); });
     });
   }
+
+  // Gravity well / Singularity: a black hole seen at an angle. The far half of the glowing accretion disc is drawn
+  // first, then the event horizon, then the near half, so the disc wraps around the core in 3D; debris spirals in.
   function drawWells(g, ctx, w) {
     if (!w.wells || !w.R) return;
-    w.wells.forEach(function (wl) {
-      var a = Math.max(0, Math.min(1, wl.life * 2, (wl.max - wl.life) * 4));
-      var gr = ctx.createRadialGradient(wl.x, wl.y, 2, wl.x, wl.y, w.R);
-      gr.addColorStop(0, 'rgba(10,0,30,' + 0.9 * a + ')'); gr.addColorStop(0.35, 'rgba(110,80,255,' + 0.35 * a + ')'); gr.addColorStop(1, 'rgba(110,80,255,0)');
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(wl.x, wl.y, w.R, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(190,170,255,' + 0.7 * a + ')'; ctx.lineWidth = 2;
-      for (var k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(wl.x, wl.y, w.R * (0.25 + 0.22 * k), g.time * (4 - k) + k * 2, g.time * (4 - k) + k * 2 + 2.2); ctx.stroke(); }
+    var FX = ZN.FX, R = w.R, evo = w.id === 'singularity', tilt = 0.34;
+    w.wells.forEach(function (wl, wi) {
+      var a = Math.max(0, Math.min(1, wl.life * 2, (wl.max - wl.life) * 4)), x = wl.x, y = wl.y - 10, core = R * (evo ? 0.26 : 0.2) * (0.6 + a * 0.4);
+      var spin = g.time * (evo ? 3.2 : 2.4) + wi;
+      // ground: darkened, lensed patch and a faint gravity ripple
+      ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#05010f'; ctx.beginPath(); ctx.ellipse(x, wl.y + 6, R * 0.75, R * 0.75 * tilt, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.35; ctx.strokeStyle = '#8a7aff'; ctx.lineWidth = 1.5;
+      var rip = (g.time * 0.8 + wi * 0.3) % 1; ctx.beginPath(); ctx.ellipse(x, wl.y + 6, R * (1 - rip * 0.7), R * (1 - rip * 0.7) * tilt, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+      function disc(front) {   // concentric bands of the accretion disc, hot white inside to violet outside
+        var a0 = front ? 0 : Math.PI, a1 = front ? Math.PI : TAU;
+        FX.add(ctx, function () {
+          var bands = [[1.0, '#3a1a8a', 0.35], [0.82, '#6a3aff', 0.5], [0.64, '#a07aff', 0.65], [0.47, '#d0b0ff', 0.55], [0.34, '#f4e8ff', 0.5]];
+          ctx.lineCap = 'round';
+          bands.forEach(function (b, k) {
+            var rr = R * b[0] * (evo ? 1.05 : 1);
+            ctx.strokeStyle = b[1]; ctx.globalAlpha = a * b[2] * (front ? 1 : 0.7); ctx.lineWidth = R * 0.11;
+            ctx.beginPath(); ctx.ellipse(x, y, rr, rr * tilt, 0, a0, a1); ctx.stroke();
+            ctx.globalAlpha = a * (front ? 0.9 : 0.6); ctx.lineWidth = R * 0.05; ctx.strokeStyle = '#ffffff';   // streaks orbiting with the disc
+            var st = spin * (1.6 - k * 0.2) + k;
+            for (var q = 0; q < 2; q++) {
+              var sa = ((st + q * Math.PI) % TAU + TAU) % TAU;
+              var inHalf = front ? sa < Math.PI : sa >= Math.PI;
+              if (inHalf) { ctx.beginPath(); ctx.ellipse(x, y, rr, rr * tilt, 0, sa, sa + 0.45); ctx.stroke(); }
+            }
+          });
+          ctx.lineCap = 'butt';
+        });
+        ctx.globalAlpha = 1;
+      }
+      disc(false);
+      // debris spiralling inward (behind the core first)
+      function debris(front) {
+        for (var d = 0; d < (evo ? 14 : 9); d++) {
+          var f = ((g.time * 0.45 + d / (evo ? 14 : 9)) % 1), rr = R * (1.15 - f), da = spin * 1.3 + d * 2.4 + f * 6;
+          var dy = Math.sin(da), isFront = dy > 0;
+          if (isFront !== front) continue;
+          ctx.globalAlpha = a * (0.4 + f * 0.6); ctx.fillStyle = f > 0.7 ? '#ffffff' : '#c8b8ff';
+          ctx.beginPath(); ctx.arc(x + Math.cos(da) * rr, y + dy * rr * tilt, 1.2 + f * 1.6, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      debris(false);
+      // photon ring + event horizon
+      FX.add(ctx, function () { FX.put(ctx, FX.glow('#b0a0ff', 16), x, y, 0, core / 16 * 3.2, a * 0.8); });
+      ctx.globalAlpha = a; ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.arc(x, y, core, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#fff4ff'; ctx.lineWidth = Math.max(1.2, core * 0.14); ctx.beginPath(); ctx.arc(x, y, core * 1.08, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(200,170,255,0.6)'; ctx.lineWidth = Math.max(1, core * 0.08); ctx.beginPath(); ctx.ellipse(x, y, core * 1.3, core * 1.3, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+      ctx.globalAlpha = 1;
+      disc(true);
+      debris(true);
     });
   }
+
 
   ZN.WEAPON_DRAW = {
     droneSwarm: drawDrones, hiveMind: drawDrones,
