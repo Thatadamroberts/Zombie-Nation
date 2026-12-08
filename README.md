@@ -91,6 +91,10 @@ All sound is generated live in the browser engine (no audio files). It is mixed 
   - Hidden Hoard, Supply Drops and Easter: bright, fast major-key punk.
   - Halloween: the eerie track with a spooky organ. Christmas: sleigh-bell rock.
 
+## Modes
+
+- **Zombies Express** unlocks after liberating 5 counties (any era). On a replay of a county you have already freed, switch it on in the county panel. You get twice the zombie spawn rate and bigger swarms, waves about half as long so the boss arrives much sooner, +40% XP to keep pace, and a +50% replay coin bonus. The music starts already fired up. Winning Express replays counts towards the Express Delivery achievement.
+
 ## Controls
 
 Touch and drag anywhere to move (floating joystick). Weapons fire on their own. The Android back button pauses the game or closes menus.

@@ -4,6 +4,8 @@ var ZN = window.ZN = window.ZN || {};
 
 ZN.MAX_WAVES = 20;          // waves cap so late-game missions stay a sensible length
 ZN.WAVE_DURATION = 40;      // seconds per wave
+// Zombies Express: a replay mode for liberated counties (double horde, bosses arrive sooner)
+ZN.EXPRESS = { unlockAt: 5, spawn: 2, cap: 1.6, waveTime: 0.55, bonus: 1.5, xp: 1.4, bossHp: 0.85 };
 ZN.FIRST_WAVE_DURATION = 60;
 ZN.THREAT_MISSIONS = 3;   // missions you have to defend a counter-attacked county
 
@@ -1277,6 +1279,9 @@ ZN.ERAS.modern.minis = Object.keys(ZN.MINIBOSSES).filter(function (k) { return Z
   lib.tiers = [[1, { coins: 50 }], [10, { coins: 200 }], [25, { coins: 500 }], [69, { coins: 1500 }], [138, { coins: 6000 }], [207, { coins: 15000 }]];
   ZN.achievementById('hunter').tiers = [[1, { coins: 100 }], [5, { coins: 300 }], [12, { coins: 1000 }], [20, { coins: 3000 }], [30, { coins: 8000 }]];
   ZN.achievementById('relics').tiers = [[3, { coins: 300 }], [8, { coins: 1000 }], [16, { coins: 2500 }], [24, { coins: 6000 }], [30, { coins: 12000 }]];
+  ZN.ACHIEVEMENTS.push({ id: 'express', icon: '🚂', name: 'Express Delivery', desc: 'Win {n} Zombies Express replays.',
+    value: function (x) { return x.stats.expressWins || 0; },
+    tiers: [[1, { coins: 300 }], [10, { coins: 1500 }], [50, { coins: 6000 }]] });
   ZN.ACHIEVEMENTS.push({ id: 'traveller', icon: '⏳', name: 'Time Traveller', desc: 'Liberate {n} counties in every available era.',
     value: function (x) { return Math.min.apply(null, ZN.availableEras().map(function (e) { return ZN.Save.clearedIn(e); })); },
     tiers: [[1, { coins: 500 }], [10, { coins: 2500 }], [69, { coins: 20000 }]] });

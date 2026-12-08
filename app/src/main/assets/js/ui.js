@@ -271,9 +271,20 @@
     else if (cleared) info += '<br>Replay to farm coins and XP.';
     if (!Save.clearedCount()) info += '<br>Choose any county to begin your campaign.';
     $('cp-info').innerHTML = info;
+    // Zombies Express: replay mode for liberated counties
+    var ex = $('cp-express'), exOK = cleared && !threat, exUnlocked = Save.totalCleared() >= ZN.EXPRESS.unlockAt;
+    ex.classList.toggle('hidden', !exOK);
+    if (exOK) {
+      var on = exUnlocked && !!Save.data.express;
+      ex.className = 'cp-express' + (on ? ' on' : '') + (exUnlocked ? '' : ' locked');
+      ex.innerHTML = '<span class="ex-ico">🚂</span><span><b>Zombies Express</b><br><small>' +
+        (exUnlocked ? 'Double the horde, bosses arrive sooner, +50% replay bonus' : '🔒 Unlocks after ' + ZN.EXPRESS.unlockAt + ' liberations (' + Save.totalCleared() + '/' + ZN.EXPRESS.unlockAt + ')') +
+        '</small></span>' + (exUnlocked ? '<span class="ex-sw">' + (on ? 'ON' : 'OFF') + '</span>' : '');
+      ex.onclick = function () { if (!exUnlocked) { ZN.Audio.play('click'); return; } Save.data.express = !Save.data.express; Save.save(); ZN.Audio.play(Save.data.express ? 'buff' : 'click'); selectCounty(id, true); };
+    }
     var go = $('cp-go');
     go.disabled = !avail;
-    go.textContent = threat ? 'Defend ' + c.short : cleared ? 'Replay Mission' : avail ? 'Liberate ' + c.short : 'Locked';
+    go.textContent = threat ? 'Defend ' + c.short : cleared ? (exOK && exUnlocked && Save.data.express ? '🚂 Express Replay' : 'Replay Mission') : avail ? 'Liberate ' + c.short : 'Locked';
     var ch = ZN.characterById(Save.data.character), sv = $('cp-survivor');
     sv.innerHTML = '<span class="sv-ico">' + ch.icon + '</span><span><b>' + ch.name + '</b> · ' + ch.title + '</span><span class="sv-change">Change ›</span>';
     sv.onclick = function () { ZN.Audio.play('click'); show('survivors'); };
@@ -624,13 +635,14 @@
   function startMission(id, daily) {
     var c = ZN.MAP.byId[id], cleared = Save.isCleared(id), waves = Save.wavesFor(id), defend = !daily && Save.isThreatened(id);
     var tier = defend ? Save.clearedCount() : cleared ? waves - 1 : Save.clearedCount();
+    var express = !daily && cleared && !defend && !!Save.data.express && Save.totalCleared() >= ZN.EXPRESS.unlockAt;
     if (daily) { waves = ZN.DAILY_WAVES; tier = Math.max(3, Save.clearedCount()); cleared = true; }
     else { tier += Save.ngTierBonus(); Save.data.lastCounty = id; }
     show('game');
     $('hud-boss').classList.add('hidden');
     updateBuffs.sig = null; $('hud-buffs').innerHTML = '';
     game = new ZN.Game($('game-canvas'), {
-      county: c, waves: waves, tier: tier, replay: cleared, defend: defend, character: Save.data.character,
+      county: c, waves: waves, tier: tier, replay: cleared, defend: defend, express: express, character: Save.data.character,
       pet: Save.data.pet, daily: !!daily, mods: daily ? daily.mods : [], ng: daily ? 0 : (Save.data.ngPlus || 0),
       era: daily ? daily.era : Save.data.era,
       onHud: updateHud, onBanner: showBanner, onBuff: function (g) { updateBuffs.sig = null; updateBuffs(g); },
@@ -800,7 +812,7 @@
     var d = Save.data, g = game, county = g.county, isDaily = g.opts.daily, firstClear = !isDaily && r.win && !Save.isCleared(county.id);
     var bonus = 0, dailyBonus = 0;
     var defending = g.opts.defend;
-    if (r.win && !isDaily) bonus = Math.round((40 + 20 * g.waves) * g.stat.greed * (firstClear || defending ? 1 : 0.5));
+    if (r.win && !isDaily) bonus = Math.round((40 + 20 * g.waves) * g.stat.greed * (firstClear || defending ? 1 : 0.5) * (g.express ? ZN.EXPRESS.bonus : 1));
     if (r.win && isDaily) {
       var today = Save.todayKey();
       if (!(d.daily.date === today && d.daily.won)) { dailyBonus = ZN.DAILY_REWARD; d.daily = { date: today, won: true }; d.stats.dailies++; }
@@ -812,6 +824,7 @@
     Save.addCoins(g.era, coins);
     d.stats.kills += r.kills; d.stats.runs++;
     if (r.win) d.stats.wins++;
+    if (r.win && g.express) d.stats.expressWins = (d.stats.expressWins || 0) + 1;
     d.stats.bestLevel = Math.max(d.stats.bestLevel, r.level);
     if (firstClear) d.cleared[county.id] = g.waves;
     r.evolved.forEach(function (id) { d.stats.evolved[id] = true; });
@@ -839,7 +852,7 @@
       ['Level reached', r.level],
       ['Coins collected', cur(g.era) + ' ' + fmt(r.coins)]
     ];
-    if (bonus) rows.push([firstClear ? 'Liberation bonus' : defending ? 'Defence bonus' : 'Replay bonus', cur(g.era) + ' ' + fmt(bonus)]);
+    if (bonus) rows.push([firstClear ? 'Liberation bonus' : defending ? 'Defence bonus' : g.express ? '🚂 Express bonus' : 'Replay bonus', cur(g.era) + ' ' + fmt(bonus)]);
     if (dailyBonus) rows.push(['Daily challenge', cur(g.era) + ' ' + fmt(dailyBonus)]);
     if (r.eventsDone) rows.push(['Wave events completed', r.eventsDone]);
     if (r.season && r.tokens) { var sz = ZN.SEASONS.filter(function (x) { return x.id === r.season; })[0]; rows.push([sz.tokenName + ' collected', sz.token + ' ' + r.tokens]); }

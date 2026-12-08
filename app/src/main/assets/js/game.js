@@ -26,7 +26,8 @@
     this.seed = (opts.county.id.split('').reduce(function (a, c) { return a * 31 + c.charCodeAt(0); }, 7)) >>> 0;
 
     this.time = 0; this.waveIdx = 0; this.waveTime = 0;
-    this.waveDur = this.waves === 1 ? ZN.FIRST_WAVE_DURATION : ZN.WAVE_DURATION;
+    this.express = !!opts.express;
+    this.waveDur = (this.waves === 1 ? ZN.FIRST_WAVE_DURATION : ZN.WAVE_DURATION) * (this.express ? ZN.EXPRESS.waveTime : 1);
     this.bossPhase = false; this.boss = null; this.victory = false; this.ended = false; this.endT = 0;
     this.spawnAcc = 0; this.swarmT = 18;
     this.paused = false; this.modal = false; this.pendingLevels = 0;
@@ -100,6 +101,7 @@
     if (this.mods && this.mods.glass) { s.maxHp *= 0.5; s.might *= 1.5; }
     this.passives.forEach(function (p) { ZN.PASSIVES[p.id].apply(s, p.level); });
     if (this.mods && this.mods.noHeal) s.regen = 0;
+    if (this.express) s.growth *= ZN.EXPRESS.xp;   // shorter waves, so level up faster to keep pace
     s.block = Math.min(s.block, 0.5);
     var old = this.stat;
     this.stat = s;
@@ -283,7 +285,8 @@
   // music builds up: 0 early waves, 1 from half way, 2 on the final wave (the boss track takes over after)
   G.musicIntensity = function () {
     var w = this.waves, i = this.waveIdx;
-    return i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
+    var n = i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
+    return this.express ? Math.max(1, n) : n;   // Express starts already fired up
   };
 
   // which track suits this mission: seasons first, then the county's condition, else one of the era's two themes
@@ -303,7 +306,8 @@
   G.start = function () {
     var g = this; this.last = performance.now();
     var tr = ZN.TRAITS[this.trait];
-    this.banner(this.county.name.toUpperCase(), tr.icon + ' ' + tr.name + ': ' + tr.desc);
+    if (this.express) this.banner('🚂 ZOMBIES EXPRESS', this.county.name + ': double the horde, and the boss arrives sooner!');
+    else this.banner(this.county.name.toUpperCase(), tr.icon + ' ' + tr.name + ': ' + tr.desc);
     ZN.Audio.play('wave');
     function frame(t) {
       if (g.ended) return;
@@ -396,6 +400,7 @@
     if (this.mods.horde) rate *= 1.6;
     if (this.waveMods.surge) rate *= 1.3;
     var cap = Math.min(110 + 18 * w + 4 * this.tier, 320);
+    if (this.express) { rate *= ZN.EXPRESS.spawn; cap = Math.min(Math.round(cap * ZN.EXPRESS.cap), 360); }
     this.spawnAcc += rate * dt;
     while (this.spawnAcc >= 1) {
       this.spawnAcc -= 1;
@@ -404,7 +409,7 @@
     this.swarmT -= dt;
     if ((this.effLevel() >= 2 || this.trait === 'rats') && this.swarmT <= 0) {
       this.swarmT = this.trait === 'rats' ? rand(7, 11) : rand(14, 22);
-      var a = Math.random() * TAU, n = 8 + Math.min(w * 2, 24);
+      var a = Math.random() * TAU, n = Math.round((8 + Math.min(w * 2, 24)) * (this.express ? 1.5 : 1));
       var cx = this.player.x + Math.cos(a) * this.spawnR, cy = this.player.y + Math.sin(a) * this.spawnR;
       for (var i = 0; i < n; i++) this.spawnEnemy('crawler', cx + rand(-40, 40), cy + rand(-40, 40));
       this.banner('', 'A swarm of crawlers approaches!');
@@ -419,7 +424,7 @@
     if (this.eventWave !== this.waveIdx && !this.wevent && this.waveTime >= this.waveDur * (this.waves === 1 ? 0.2 : 0.3)) { this.eventWave = this.waveIdx; this.startWaveEvent(); }
     if (this.waveTime < this.waveDur) return;
     if (this.waveIdx < this.waves - 1) {
-      this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION;
+      this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION * (this.express ? ZN.EXPRESS.waveTime : 1);
       ZN.Audio.play('wave'); ZN.Music.intensity(this.musicIntensity());
       var newMod = this.updateWaveMods();
       this.spawnMini('WAVE ' + (this.waveIdx + 1) + ' / ' + this.waves);
@@ -429,7 +434,7 @@
       }
     } else {
       this.bossPhase = true;
-      var bossScale = ((this.waves === 1 ? 0.8 : 1) + 0.15 * this.waves) * (this.mods.bigBoss ? 2 : 1) * (1 + Math.min(this.tier, 25) * 0.045);
+      var bossScale = ((this.waves === 1 ? 0.8 : 1) + 0.15 * this.waves) * (this.mods.bigBoss ? 2 : 1) * (1 + Math.min(this.tier, 25) * 0.045) * (this.express ? ZN.EXPRESS.bossHp : 1);
       var bd = ZN.BOSSES[this.bossKey], base = ZN.ENEMIES.boss;
       var def = { name: bd.name, hp: base.hp * bd.hpMul, speed: bd.speed, dmg: Math.min(45, 16 + this.tier * 1.3), r: bd.r, xp: base.xp, color: bd.color, skin: bd.skin,
         boss: true, shape: bd.shape, abilities: bd.abilities, minion: bd.minion, shot: bd.shot, flyer: bd.flyer };
