@@ -27,7 +27,10 @@
 
     this.time = 0; this.waveIdx = 0; this.waveTime = 0;
     this.express = !!opts.express;
-    this.waveDur = (this.waves === 1 ? ZN.FIRST_WAVE_DURATION : ZN.WAVE_DURATION) * (this.express ? ZN.EXPRESS.waveTime : 1);
+    // game modes: 'campaign' (default), 'rush' (Boss Rush) or 'stand' (Last Stand)
+    this.mode = opts.mode || 'campaign';
+    this.rushQueue = opts.rushQueue || []; this.rushIdx = 0; this.downed = [];
+    this.waveDur = (this.waves === 1 ? ZN.FIRST_WAVE_DURATION : ZN.WAVE_DURATION) * (this.express ? ZN.EXPRESS.waveTime : 1) * (opts.mode === 'stand' ? 0.75 : 1);
     this.bossPhase = false; this.boss = null; this.victory = false; this.ended = false; this.endT = 0;
     this.spawnAcc = 0; this.swarmT = 18;
     this.paused = false; this.modal = false; this.pendingLevels = 0;
@@ -285,7 +288,7 @@
   // music builds up: 0 early waves, 1 from half way, 2 on the final wave (the boss track takes over after)
   G.musicIntensity = function () {
     var w = this.waves, i = this.waveIdx;
-    var n = i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
+    var n = this.mode === 'stand' ? (i < 2 ? 0 : i < 5 ? 1 : 2) : i >= w - 1 ? 2 : (i + 1) / w >= 0.5 ? 1 : 0;
     return this.express ? Math.max(1, n) : n;   // Express starts already fired up
   };
 
@@ -301,12 +304,18 @@
     var base = this.eraDef.music || 'battle';
     return (this.seed >>> 3) % 2 ? base + '_b' : base;
   };
-  G.bossMusic = function () { return /spooky|doom/.test(this.musicTrack()) ? 'boss_dark' : 'boss'; };
+  G.bossMusic = function () { if (this.mode === 'rush') return 'boss'; return /spooky|doom/.test(this.musicTrack()) ? 'boss_dark' : 'boss'; };
 
   G.start = function () {
     var g = this; this.last = performance.now();
     var tr = ZN.TRAITS[this.trait];
-    if (this.express) this.banner('🚂 ZOMBIES EXPRESS', this.county.name + ': double the horde, and the boss arrives sooner!');
+    if (this.mode === 'rush') {
+      this.bossPhase = true; this.pendingLevels += 4;
+      this.timers.push({ at: 2.5, fn: function () { g.nextRushBoss(); } });
+    }
+    if (this.mode === 'rush') this.banner('🏆 BOSS RUSH', this.rushQueue.length + ' bosses, back to back. Pick your starting upgrades!');
+    else if (this.mode === 'stand') this.banner('🛡️ LAST STAND', this.county.name + ': endless waves. How long can you hold?');
+    else if (this.express) this.banner('🚂 ZOMBIES EXPRESS', this.county.name + ': double the horde, and the boss arrives sooner!');
     else this.banner(this.county.name.toUpperCase(), tr.icon + ' ' + tr.name + ': ' + tr.desc);
     ZN.Audio.play('wave');
     function frame(t) {
@@ -396,7 +405,7 @@
   G.spawnTick = function (dt) {
     var w = this.waveIdx, prog = this.progress();
     var rate = (2.2 + 0.5 * w + 0.05 * this.tier) * (1 + 0.7 * prog);
-    if (this.bossPhase) rate *= 0.35;
+    if (this.bossPhase) rate *= this.mode === 'rush' ? 0.8 : 0.35;
     if (this.mods.horde) rate *= 1.6;
     if (this.waveMods.surge) rate *= 1.3;
     var cap = Math.min(110 + 18 * w + 4 * this.tier, 320);
@@ -424,32 +433,82 @@
     if (this.eventWave !== this.waveIdx && !this.wevent && this.waveTime >= this.waveDur * (this.waves === 1 ? 0.2 : 0.3)) { this.eventWave = this.waveIdx; this.startWaveEvent(); }
     if (this.waveTime < this.waveDur) return;
     if (this.waveIdx < this.waves - 1) {
-      this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION * (this.express ? ZN.EXPRESS.waveTime : 1);
+      this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION * (this.express ? ZN.EXPRESS.waveTime : 1) * (this.mode === 'stand' ? 0.75 : 1);
       ZN.Audio.play('wave'); ZN.Music.intensity(this.musicIntensity());
       var newMod = this.updateWaveMods();
-      this.spawnMini('WAVE ' + (this.waveIdx + 1) + ' / ' + this.waves);
+      this.spawnMini(this.mode === 'stand' ? 'WAVE ' + (this.waveIdx + 1) : 'WAVE ' + (this.waveIdx + 1) + ' / ' + this.waves);
       if (newMod) {
         var wm = ZN.WAVE_MODS[newMod], g2 = this;
         this.timers.push({ at: this.time + 2.8, fn: function () { g2.banner('NEW THREAT', wm.icon + ' ' + wm.name + ': ' + wm.desc); ZN.Audio.play('threat', 300); } });
       }
+      // Last Stand: a boss joins every 5th wave, and the waves keep coming
+      if (this.mode === 'stand') {
+        this.tier++;   // the horde toughens every wave
+        if ((this.waveIdx + 1) % 5 === 0) {
+          var keys = this.eraBossKeys();
+          this.bossKey = keys[(this.waveIdx / 5 | 0) % keys.length];
+          this.spawnBossFight((1 + 0.15 * Math.min(this.waveIdx, 20)) * (1 + Math.min(this.tier, 30) * 0.045), 'Wave ' + (this.waveIdx + 1) + ': the horde sends its champion!');
+        }
+      }
     } else {
       this.bossPhase = true;
       var bossScale = ((this.waves === 1 ? 0.8 : 1) + 0.15 * this.waves) * (this.mods.bigBoss ? 2 : 1) * (1 + Math.min(this.tier, 25) * 0.045) * (this.express ? ZN.EXPRESS.bossHp : 1);
-      var bd = ZN.BOSSES[this.bossKey], base = ZN.ENEMIES.boss;
-      var def = { name: bd.name, hp: base.hp * bd.hpMul, speed: bd.speed, dmg: Math.min(45, 16 + this.tier * 1.3), r: bd.r, xp: base.xp, color: bd.color, skin: bd.skin,
-        boss: true, shape: bd.shape, abilities: bd.abilities, minion: bd.minion, shot: bd.shot, flyer: bd.flyer };
-      this.boss = this.spawnEnemy('boss', undefined, undefined, bossScale, def);
-      // Escort squad
-      var esc = this.tier < 2 ? 0 : 3 + Math.min(Math.floor(this.tier / 2), 7);
-      for (var ei = 0; ei < esc; ei++) {
-        var ea = ei / esc * TAU;
-        this.spawnEnemy(this.tier >= 6 ? 'brute' : 'runner', this.boss.x + Math.cos(ea) * 70, this.boss.y + Math.sin(ea) * 70, 1.5);
-      }
-      this.banner(bd.name.toUpperCase(), 'Slay the horde boss to liberate ' + this.county.name);
-      this.juice(12, 160);
-      ZN.Audio.play('boss');
-      ZN.Music.play(this.bossMusic());
+      this.spawnBossFight(bossScale, 'Slay the horde boss to liberate ' + this.county.name);
     }
+  };
+
+  // spawn the current bossKey with its escort squad, banner and music
+  G.spawnBossFight = function (scale, sub) {
+    var bd = ZN.BOSSES[this.bossKey], base = ZN.ENEMIES.boss;
+    var def = { name: bd.name, hp: base.hp * bd.hpMul, speed: bd.speed, dmg: Math.min(45, 16 + this.tier * 1.3), r: bd.r, xp: base.xp, color: bd.color, skin: bd.skin,
+      boss: true, shape: bd.shape, abilities: bd.abilities, minion: bd.minion, shot: bd.shot, flyer: bd.flyer };
+    this.boss = this.spawnEnemy('boss', undefined, undefined, scale, def);
+    var esc = this.tier < 2 ? 0 : 3 + Math.min(Math.floor(this.tier / 2), 7);
+    for (var ei = 0; ei < esc; ei++) {
+      var ea = ei / esc * TAU;
+      this.spawnEnemy(this.tier >= 6 ? 'brute' : 'runner', this.boss.x + Math.cos(ea) * 70, this.boss.y + Math.sin(ea) * 70, 1.5);
+    }
+    this.banner(bd.name.toUpperCase(), sub);
+    this.juice(12, 160);
+    ZN.Audio.play('boss');
+    ZN.Music.play(this.bossMusic());
+  };
+  // every boss of this era (seasonal bosses excluded)
+  G.eraBossKeys = function () {
+    var era = this.era, seen = {}, out = [];
+    ZN.MAP.counties.forEach(function (c) { var k = ZN.bossFor(c, era); if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    return out;
+  };
+
+  // Boss Rush: next boss in the queue (each round a little tougher)
+  G.nextRushBoss = function () {
+    if (this.victory || this.dying) return;
+    this.bossKey = this.rushQueue[this.rushIdx];
+    var n = this.rushQueue.length;
+    var scale = (3.2 + 0.7 * this.rushIdx) * (1 + Math.min(this.tier, 25) * 0.045);
+    this.spawnBossFight(scale, 'Boss ' + (this.rushIdx + 1) + ' of ' + n);
+  };
+  G.bossDown = function (e) {
+    this.downed.push(this.bossKey);
+    this.boss = null;
+    var g = this, p = this.player;
+    if (this.mode === 'rush') {
+      this.rushIdx++;
+      if (this.rushIdx >= this.rushQueue.length) { this.winMission(); return; }
+      p.hp = Math.min(this.stat.maxHp, p.hp + this.stat.maxHp * 0.25);
+      this.pendingLevels++;   // a free upgrade between bosses
+      this.pickups.forEach(function (pk) { if (pk.type === 'gem' || pk.type === 'coin') pk.mag = true; });
+      this.banner('BOSS ' + this.rushIdx + ' / ' + this.rushQueue.length + ' DOWN', 'Catch your breath: the next boss arrives in 5 seconds');
+      ZN.Audio.play('achieve');
+      ZN.Music.play(this.musicTrack());
+      this.timers.push({ at: this.time + 5, fn: function () { g.nextRushBoss(); } });
+      return;
+    }
+    // Last Stand: the boss drops a chest and the waves roll on
+    this.pickups.push({ type: 'chest', x: e.x, y: e.y });
+    this.banner(e.def.name.toUpperCase() + ' FALLS', 'The waves keep coming...');
+    ZN.Audio.play('achieve');
+    ZN.Music.play(this.musicTrack());
   };
 
   // Active county traits: graveyard eruptions and lightning storms
@@ -867,7 +926,7 @@
       ZN.Audio.play(ROBOT[e.type] ? 'smallBoom' : 'dieSquelch', 120);
     }
     this.effects.push({ kind: 'splat', x: e.x, y: e.y, r: e.r, t: 0, T: 0.5, color: def.color });
-    if (def.boss) { this.slowT = 1.4; this.juice(16, [100, 50, 200]); this.winMission(); }
+    if (def.boss) { this.slowT = 1.4; this.juice(16, [100, 50, 200]); if (this.mode === 'campaign') this.winMission(); else this.bossDown(e); }
   };
 
   // Which death sound an enemy makes
@@ -927,14 +986,15 @@
     var g = this;
     this.enemies.forEach(function (e) { if (!e.dead) { e.dead = true; g.effects.push({ kind: 'splat', x: e.x, y: e.y, r: e.r, t: 0, T: 0.5, color: e.def.color }); } });
     this.pickups.forEach(function (pk) { if (pk.type === 'gem' || pk.type === 'coin') pk.mag = true; });
-    this.banner(this.county.name.toUpperCase() + ' LIBERATED', 'The horde is broken!');
+    if (this.mode === 'rush') this.banner('BOSS RUSH CLEARED', 'Every boss has fallen!');
+    else this.banner(this.county.name.toUpperCase() + ' LIBERATED', 'The horde is broken!');
     ZN.Audio.play('win');
   };
 
   G.loseMission = function () {
     if (this.dying || this.endT > 0 || this.victory) return;
     this.dying = true; this.endT = 1.6;
-    this.banner('YOU HAVE FALLEN', this.county.name + ' remains overrun');
+    this.banner('YOU HAVE FALLEN', this.mode === 'stand' ? 'You held for ' + this.waveIdx + ' waves' : this.mode === 'rush' ? this.downed.length + ' of ' + this.rushQueue.length + ' bosses defeated' : this.county.name + ' remains overrun');
     ZN.Audio.play('lose');
   };
 
@@ -943,6 +1003,7 @@
     if (this.raf) cancelAnimationFrame(this.raf);
     this.opts.onEnd({ win: this.victory, kills: this.kills, coins: this.runCoins, xp: Math.round(this.runXp),
       level: this.player.level, time: this.time, wavesDone: this.victory ? this.waves : this.waveIdx,
+      mode: this.mode, downed: this.downed.slice(), rushTotal: this.rushQueue.length,
       damageTaken: this.damageTaken, evolved: this.evolvedIds.slice(), bossKey: this.bossKey, buffs: this.buffsCollected || 0,
       tokens: this.runTokens, eventsDone: this.eventsDone, season: this.season ? this.season.id : null, regional: this.regionalKills || {} });
   };

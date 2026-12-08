@@ -285,3 +285,19 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
 .cp-express.on { border-color: #ff8a2a; background: linear-gradient(90deg, rgba(255,138,42,0.18), var(--panel2)); }
 .cp-express.on .ex-sw { background: #ff8a2a; color: #1a1208; }
 .cp-express.locked { opacity: 0.6; cursor: default; }
+
+/* Game modes */
+.modes-btn { background: linear-gradient(135deg, #3a1a5a, #1a1a2a); }
+.mode-card { border: 2px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; background: var(--panel); }
+.mode-card.locked { opacity: 0.6; }
+.mode-card .mh { display: flex; align-items: center; gap: 12px; }
+.mode-card .mi { font-size: 40px; }
+.mode-card h2 { margin: 0; font-size: 20px; }
+.mode-card .md { color: #d8dce2; font-size: 13px; margin: 8px 0; line-height: 1.4; }
+.mode-card .mrec { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: var(--muted); margin: 6px 0 10px; }
+.mode-card .mrec b { color: #ffd23a; }
+.mode-card .mcounty { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--panel2); border-radius: 10px; font-size: 14px; margin-bottom: 10px; cursor: pointer; }
+.mode-card .mcounty span:last-child { color: var(--accent); font-weight: 800; font-size: 13px; }
+.mode-rush { border-color: #c8a040; background: linear-gradient(135deg, #2a2210, var(--panel)); }
+.mode-stand { border-color: #c83a3a; background: linear-gradient(135deg, #2a1414, var(--panel)); }
+.mode-express { border-color: #ff8a2a; }

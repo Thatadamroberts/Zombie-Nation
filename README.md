@@ -93,6 +93,9 @@ All sound is generated live in the browser engine (no audio files). It is mixed 
 
 ## Modes
 
+- **Modes screen** (title menu) lists every mode for the current era, with unlock progress and your best records. A NEW badge appears when a mode unlocks.
+- **Boss Rush** unlocks after beating 5 different bosses. You face 5 of the era's bosses back to back (ones you've beaten first), each round tougher than the last, with the horde still pouring in. Pick 4 upgrades to start, then get a 25% heal and a free upgrade between bosses. Each boss felled pays a rising bounty, even if you fall, and can drop its relic. Clears count towards the Boss Rusher achievement.
+- **Last Stand** unlocks after liberating 10 counties. It's endless waves on a liberated county of your choice. Waves are a little shorter, the horde toughens every wave, threats stack up to the cap, and a boss arrives every 5th wave and drops a chest. The reward grows with every wave survived, best waves are recorded per era, and the Last One Standing achievement tracks your record.
 - **Zombies Express** unlocks after liberating 5 counties (any era). On a replay of a county you have already freed, switch it on in the county panel. You get twice the zombie spawn rate and bigger swarms, waves about half as long so the boss arrives much sooner, +40% XP to keep pace, and a +50% replay coin bonus. The music starts already fired up. Winning Express replays counts towards the Express Delivery achievement.
 
 ## Controls

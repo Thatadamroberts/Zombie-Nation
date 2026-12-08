@@ -23,6 +23,7 @@
         <button class="btn big ngplus-btn hidden" id="ngplus-btn">♾️ Begin New Game+</button>
         <button class="btn big primary" data-go="era">Campaign <span id="era-badge" class="badge"></span> <span id="ng-badge" class="badge hidden"></span></button>
         <button class="btn big daily-btn" data-go="daily">📅 Daily Challenge <span id="daily-badge" class="badge hidden">NEW</span></button>
+        <button class="btn big modes-btn" data-go="modes">🎮 Modes <span id="modes-badge" class="badge hidden">NEW</span></button>
         <button class="btn big" data-go="survivors">Survivors</button>
         <button class="btn big" data-go="shop">Upgrades</button>
         <button class="btn big" data-go="armoury">Armoury</button>
@@ -39,6 +40,16 @@
         <button class="btn small danger" id="btn-reset">Reset Save</button>
       </div>
     </div>
+  </section>
+
+  <!-- Game modes -->
+  <section id="screen-modes" class="screen">
+    <header class="topbar">
+      <button class="btn icon" data-go="title">‹</button>
+      <div class="screen-title">Game Modes</div>
+      <div class="coins"><span class="cur-ic">💰</span><span id="modes-coins">0</span></div>
+    </header>
+    <div class="scroll-list" id="modes-list"></div>
   </section>
 
   <!-- Era select -->
@@ -175,6 +186,8 @@
       <p>Zombies sometimes drop glowing power-ups: Double Weapons, Double Speed, Invincible (trample everything!), Double XP and Deep Freeze. Elites always drop one. Walk over them to grab them before they fade.</p>
       <p>Companions can never be hurt, and each gives you a bonus: the Vampire Bat heals you with every bite, the Owl boosts XP, the Black Cat brings luck and the Hedgehog gives you thorns.</p>
       <p>Buy new survivors with coins: each starts with a different weapon and perks. Every region has its own horde boss, from Nessie in the Highlands to the Stonehenge Druid. Watch for red warning circles: get out before the slam lands!</p>
+      <h3>Boss Rush and Last Stand</h3>
+      <p>Open Modes on the title screen. Boss Rush (unlocks after beating 5 different bosses) pits you against 5 of the current era's bosses back to back: pick 4 upgrades to start, then heal and take a free upgrade between bosses. Every boss you fell pays out, even if you fall. Last Stand (unlocks after liberating 10 counties) is endless waves on a liberated county: the horde toughens every wave, threats stack, and a boss appears every 5th wave. Each wave survived adds to your reward, and your best runs are recorded per era.</p>
       <h3>Zombies Express</h3>
       <p>After liberating 5 counties you can switch on Zombies Express when replaying a county you have already freed: twice as many zombies, much shorter waves so the boss turns up sooner, and a 50% bigger replay bonus.</p>
       <h3>Three eras</h3>
