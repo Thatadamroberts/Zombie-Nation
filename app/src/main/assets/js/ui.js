@@ -140,7 +140,7 @@
     $('ng-badge').classList.toggle('hidden', !d.ngPlus);
     $('ng-badge').textContent = 'NG+' + d.ngPlus;
     var mu = modeUnlocks(), ms = d.modesSeen || {};
-    $('modes-badge').classList.toggle('hidden', !((mu.rush && !ms.rush) || (mu.stand && !ms.stand)));
+    $('modes-badge').classList.toggle('hidden', !((mu.rush && !ms.rush) || (mu.stand && !ms.stand) || (mu.hardcore && !ms.hardcore) || (mu.roulette && !ms.roulette)));
     $('era-badge').textContent = ZN.ERAS[d.era].icon + ' ' + ZN.ERAS[d.era].short;
     var dl = Save.daily();
     $('daily-badge').classList.toggle('hidden', dl.done);
@@ -287,7 +287,7 @@
     }
     var go = $('cp-go');
     go.disabled = !avail;
-    go.textContent = threat ? 'Defend ' + c.short : cleared ? (exOK && exUnlocked && Save.data.express ? '🚂 Express Replay' : 'Replay Mission') : avail ? 'Liberate ' + c.short : 'Locked';
+    go.textContent = (avail && hardcoreOn() ? '💀 ' : '') + (threat ? 'Defend ' + c.short : cleared ? (exOK && exUnlocked && Save.data.express ? '🚂 Express Replay' : 'Replay Mission') : avail ? 'Liberate ' + c.short : 'Locked');
     var ch = ZN.characterById(Save.data.character), sv = $('cp-survivor');
     sv.innerHTML = '<span class="sv-ico">' + ch.icon + '</span><span><b>' + ch.name + '</b> · ' + ch.title + '</span><span class="sv-change">Change ›</span>';
     sv.onclick = function () { ZN.Audio.play('click'); show('survivors'); };
@@ -339,7 +339,16 @@
   // -------------------------------------------------------- game modes
   function modeUnlocks() {
     var d = Save.data;
-    return { rush: Object.keys(d.stats.bosses || {}).length >= ZN.MODES.rushUnlock, stand: Save.totalCleared() >= ZN.MODES.standUnlock, express: Save.totalCleared() >= ZN.EXPRESS.unlockAt };
+    return { rush: Object.keys(d.stats.bosses || {}).length >= ZN.MODES.rushUnlock, stand: Save.totalCleared() >= ZN.MODES.standUnlock, express: Save.totalCleared() >= ZN.EXPRESS.unlockAt,
+      hardcore: Save.totalCleared() >= ZN.MODES.hardcoreUnlock, roulette: d.accLevel >= ZN.MODES.rouletteLevel };
+  }
+  function hardcoreOn() { return !!Save.data.hardcore && Save.totalCleared() >= ZN.MODES.hardcoreUnlock; }
+  // a liberated-county picker shared by Last Stand and Weapon Roulette
+  function countyPicker(card, key, cs) {
+    if (cs.indexOf(renderModes[key]) < 0) renderModes[key] = cs.indexOf(Save.data.lastCounty) >= 0 ? Save.data.lastCounty : cs[0];
+    var pick = el('div', 'mcounty', '<span>📍 ' + ZN.MAP.byId[renderModes[key]].name + '</span><span>Change ›</span>');
+    pick.onclick = function () { ZN.Audio.play('click'); renderModes[key] = cs[(cs.indexOf(renderModes[key]) + 1) % cs.length]; renderModes(); };
+    card.appendChild(pick);
   }
   function modeCounties() { var d = Save.data; return ZN.COUNTIES.filter(function (c) { return d.cleared[c.id]; }).map(function (c) { return c.id; }); }
   function renderModes() {
@@ -365,21 +374,38 @@
       var cs = modeCounties();
       if (!cs.length) stand.innerHTML += '<div class="md">Liberate a county in this era first.</div>';
       else {
-        if (cs.indexOf(renderModes.standCounty) < 0) renderModes.standCounty = cs.indexOf(d.lastCounty) >= 0 ? d.lastCounty : cs[0];
-        var pick = el('div', 'mcounty', '<span>📍 ' + ZN.MAP.byId[renderModes.standCounty].name + '</span><span>Change ›</span>');
-        pick.onclick = function () { ZN.Audio.play('click'); renderModes.standCounty = cs[(cs.indexOf(renderModes.standCounty) + 1) % cs.length]; renderModes(); };
-        stand.appendChild(pick);
+        countyPicker(stand, 'standCounty', cs);
         var sb = el('button', 'btn big primary', 'Begin Last Stand'); sb.onclick = function () { ZN.Audio.play('click'); startMode('stand', renderModes.standCounty); }; stand.appendChild(sb);
       }
     }
     list.appendChild(stand);
+    // Weapon Roulette
+    var rou = el('div', 'mode-card mode-roulette' + (un.roulette ? '' : ' locked'));
+    rou.innerHTML = '<div class="mh"><div class="mi">🎰</div><div><h2>Weapon Roulette</h2></div></div>' +
+      '<div class="md">Replay a liberated county where every weapon you hold is swapped for a random one at the start of each wave, keeping its level. Evolved weapons spin into other evolved weapons. Passives stay put. +50% coin bonus for a win.</div>' +
+      (un.roulette ? '<div class="mrec"><span>Wins: <b>' + (d.stats.rouletteWins || 0) + '</b></span></div>'
+        : '<div class="mrec"><span>🔒 Reach Survivor Level ' + ZN.MODES.rouletteLevel + ' (now ' + d.accLevel + ')</span></div>');
+    if (un.roulette) {
+      var rcs = modeCounties();
+      if (!rcs.length) rou.innerHTML += '<div class="md">Liberate a county in this era first.</div>';
+      else { countyPicker(rou, 'rouCounty', rcs); var rgo = el('button', 'btn big primary', (hardcoreOn() ? '💀 ' : '') + 'Spin the Wheel'); rgo.onclick = function () { ZN.Audio.play('click'); startMode('roulette', renderModes.rouCounty); }; rou.appendChild(rgo); }
+    }
+    list.appendChild(rou);
+    // Hardcore (a switch that applies to campaign missions and Weapon Roulette)
+    var hc = el('div', 'mode-card mode-hardcore' + (un.hardcore ? '' : ' locked') + (hardcoreOn() ? ' on' : ''));
+    hc.innerHTML = '<div class="mh"><div class="mi">💀</div><div><h2>Hardcore</h2></div>' + (un.hardcore ? '<span class="hc-sw">' + (hardcoreOn() ? 'ON' : 'OFF') + '</span>' : '') + '</div>' +
+      '<div class="md">One life (no Second Wind) and no healing of any kind: no health pickups, regeneration, lifesteal or healing pools. Win for <b>double coins and XP</b>; fall and you keep only half the coins you collected. Applies to campaign missions, Zombies Express and Weapon Roulette.</div>' +
+      (un.hardcore ? '<div class="mrec"><span>Wins: <b>' + (d.stats.hardcoreWins || 0) + '</b></span><span>Tap to switch ' + (hardcoreOn() ? 'off' : 'on') + '</span></div>'
+        : '<div class="mrec"><span>🔒 Liberate ' + ZN.MODES.hardcoreUnlock + ' counties (' + Save.totalCleared() + '/' + ZN.MODES.hardcoreUnlock + ')</span></div>');
+    if (un.hardcore) hc.onclick = function () { d.hardcore = !d.hardcore; Save.save(); ZN.Audio.play(d.hardcore ? 'boss' : 'click'); renderModes(); };
+    list.appendChild(hc);
     // Zombies Express (lives on the county panel)
     var ex = el('div', 'mode-card mode-express' + (un.express ? '' : ' locked'));
     ex.innerHTML = '<div class="mh"><div class="mi">🚂</div><div><h2>Zombies Express</h2></div></div>' +
       '<div class="md">Replay a liberated county with double the horde and the boss arriving sooner, for a bigger reward. Switch it on in the county panel on the campaign map.</div>' +
       '<div class="mrec"><span>' + (un.express ? 'Unlocked · wins: <b>' + (d.stats.expressWins || 0) + '</b>' : '🔒 Liberate ' + ZN.EXPRESS.unlockAt + ' counties (' + Save.totalCleared() + '/' + ZN.EXPRESS.unlockAt + ')') + '</span></div>';
     list.appendChild(ex);
-    d.modesSeen = { rush: un.rush, stand: un.stand }; Save.save(); updateTitleBadges();
+    d.modesSeen = { rush: un.rush, stand: un.stand, hardcore: un.hardcore, roulette: un.roulette }; Save.save(); updateTitleBadges();
   }
   function startMode(mode, countyId) {
     var d = Save.data, era = d.era, tier = Math.max(3, Save.clearedCount()) + Save.ngTierBonus(), opts = { mode: mode };
@@ -393,6 +419,10 @@
       opts.rushQueue = shuffle(beaten).concat(shuffle(rest)).slice(0, ZN.MODES.rushBosses);
       c = ZN.MAP.byId[d.lastCounty] || ZN.MAP.byId.london;
       tier = Math.max(4, Save.clearedCount()) + Save.ngTierBonus();
+    } else if (mode === 'roulette') {
+      c = ZN.MAP.byId[countyId];
+      opts.waves = Save.wavesFor(countyId); opts.hardcore = hardcoreOn();
+      tier = opts.waves - 1 + Save.ngTierBonus();
     } else {
       c = ZN.MAP.byId[countyId];
       tier = Math.max(1, Math.floor(Save.clearedCount() / 3)) + Save.ngTierBonus();
@@ -401,7 +431,7 @@
     $('hud-boss').classList.add('hidden');
     updateBuffs.sig = null; $('hud-buffs').innerHTML = '';
     game = new ZN.Game($('game-canvas'), Object.assign(opts, {
-      county: c, waves: mode === 'stand' ? 999 : 1, tier: tier, replay: true, character: d.character, pet: d.pet, ng: d.ngPlus || 0, era: era,
+      county: c, waves: opts.waves || (mode === 'stand' ? 999 : 1), tier: tier, replay: true, character: d.character, pet: d.pet, ng: d.ngPlus || 0, era: era,
       onHud: updateHud, onBanner: showBanner, onBuff: function (g) { updateBuffs.sig = null; updateBuffs(g); },
       onLevelUp: showLevelUp, onChest: showChest, onEnd: endMission
     }));
@@ -722,7 +752,7 @@
     $('hud-boss').classList.add('hidden');
     updateBuffs.sig = null; $('hud-buffs').innerHTML = '';
     game = new ZN.Game($('game-canvas'), {
-      county: c, waves: waves, tier: tier, replay: cleared, defend: defend, express: express, character: Save.data.character,
+      county: c, waves: waves, tier: tier, replay: cleared, defend: defend, express: express, hardcore: !daily && hardcoreOn(), character: Save.data.character,
       pet: Save.data.pet, daily: !!daily, mods: daily ? daily.mods : [], ng: daily ? 0 : (Save.data.ngPlus || 0),
       era: daily ? daily.era : Save.data.era,
       onHud: updateHud, onBanner: showBanner, onBuff: function (g) { updateBuffs.sig = null; updateBuffs(g); },
@@ -899,6 +929,7 @@
     // Boss Rush pays per boss felled (rising each round); Last Stand pays per wave survived
     if (mode === 'rush') r.downed.forEach(function (k, i) { bonus += Math.round(ZN.MODES.rushReward * (i + 1) * g.stat.greed); });
     if (mode === 'stand') bonus = Math.round(ZN.MODES.standReward * r.wavesDone * (1 + r.wavesDone * 0.05) * g.stat.greed);
+    if (mode === 'roulette' && r.win) bonus = Math.round((40 + 20 * g.waves) * g.stat.greed * 0.5 * ZN.MODES.rouletteBonus);
     if (r.win && isDaily) {
       var today = Save.todayKey();
       if (!(d.daily.date === today && d.daily.won)) { dailyBonus = ZN.DAILY_REWARD; d.daily = { date: today, won: true }; d.stats.dailies++; }
@@ -906,8 +937,17 @@
     var ngMul = isDaily ? 1 : 1 + ZN.NG.reward * (d.ngPlus || 0);
     bonus = Math.round(bonus * ngMul);
     var coins = Math.round(r.coins * ngMul) + bonus + dailyBonus;
+    // Hardcore: double everything on a win, keep only half the haul on a loss
+    var hcNote = null;
+    if (r.hardcore) {
+      if (r.win) { hcNote = '💀 Hardcore ×' + ZN.MODES.hardcoreWin; coins = Math.round(coins * ZN.MODES.hardcoreWin); }
+      else { hcNote = '💀 Hardcore: half the haul lost'; coins = Math.round(coins * ZN.MODES.hardcoreLoss); }
+    }
     var accXp = Math.round((r.xp + 30 * (inMode ? (mode === 'rush' ? r.downed.length * 3 : r.wavesDone) : r.wavesDone) + (firstClear ? 50 * g.waves : 0)) * (isDaily ? 1 : 1 + ZN.NG.reward * (Save.data.ngPlus || 0)));
+    if (r.hardcore && r.win) accXp *= ZN.MODES.hardcoreWin;
     Save.addCoins(g.era, coins);
+    if (r.win && r.hardcore) d.stats.hardcoreWins = (d.stats.hardcoreWins || 0) + 1;
+    if (r.win && mode === 'roulette') d.stats.rouletteWins = (d.stats.rouletteWins || 0) + 1;
     d.stats.kills += r.kills; d.stats.runs++;
     if (r.win) d.stats.wins++;
     if (r.win && g.express) d.stats.expressWins = (d.stats.expressWins || 0) + 1;
@@ -915,6 +955,7 @@
     if (firstClear) d.cleared[county.id] = g.waves;
     r.evolved.forEach(function (id) { d.stats.evolved[id] = true; });
     var newRelic = null;
+    if (mode === 'roulette' && r.win) r.downed = [r.bossKey];   // a Roulette win beats the county's boss like the campaign
     if (inMode) {   // every boss felled in a mode counts (and can drop its relic)
       r.downed.forEach(function (k) { d.stats.bosses[k] = true; d.stats.bossKills++; var rl = Save.grantRelic(k); if (rl && !newRelic) newRelic = rl; });
       d.records = d.records || {}; d.records[mode] = d.records[mode] || {};
@@ -933,8 +974,9 @@
     var gained = Save.addAccountXp(accXp);
     Save.save();
 
-    $('res-title').textContent = mode === 'rush' ? (r.win ? 'BOSS RUSH CLEARED!' : 'BOSS RUSH OVER') : mode === 'stand' ? 'LAST STAND' : r.win ? 'LIBERATED!' : 'DEFEATED';
+    $('res-title').textContent = mode === 'roulette' ? (r.win ? 'ROULETTE WON!' : 'DEFEATED') : mode === 'rush' ? (r.win ? 'BOSS RUSH CLEARED!' : 'BOSS RUSH OVER') : mode === 'stand' ? 'LAST STAND' : r.win ? 'LIBERATED!' : 'DEFEATED';
     $('res-sub').textContent = mode === 'rush' ? r.downed.length + ' of ' + r.rushTotal + ' bosses defeated' + (newBest ? ' · New best!' : '') :
+      mode === 'roulette' ? (r.win ? county.name + ' won on the spin of a wheel!' : 'The wheel was not kind this time.') :
       mode === 'stand' ? 'You held ' + county.name + ' for ' + r.wavesDone + ' wave' + (r.wavesDone === 1 ? '' : 's') + (newBest ? ' · New best!' : ' · Best: ' + prevBest) :
       isDaily ? (r.win ? 'Daily challenge complete!' : 'The daily challenge beat you this time.') :
       r.win ? county.name + (firstClear ? ' is free from the horde.' : ' secured again.') : county.name + ' remains overrun. Your coins are kept.';
@@ -946,8 +988,9 @@
       ['Level reached', r.level],
       ['Coins collected', cur(g.era) + ' ' + fmt(r.coins)]
     ];
-    if (bonus) rows.push([mode === 'rush' ? '🏆 Boss bounties' : mode === 'stand' ? '🛡️ Waves survived bonus' : firstClear ? 'Liberation bonus' : defending ? 'Defence bonus' : g.express ? '🚂 Express bonus' : 'Replay bonus', cur(g.era) + ' ' + fmt(bonus)]);
+    if (bonus) rows.push([mode === 'roulette' ? '🎰 Roulette bonus' : mode === 'rush' ? '🏆 Boss bounties' : mode === 'stand' ? '🛡️ Waves survived bonus' : firstClear ? 'Liberation bonus' : defending ? 'Defence bonus' : g.express ? '🚂 Express bonus' : 'Replay bonus', cur(g.era) + ' ' + fmt(bonus)]);
     if (dailyBonus) rows.push(['Daily challenge', cur(g.era) + ' ' + fmt(dailyBonus)]);
+    if (hcNote) rows.push([hcNote, cur(g.era) + ' ' + fmt(coins) + ' total']);
     if (r.eventsDone) rows.push(['Wave events completed', r.eventsDone]);
     if (r.season && r.tokens) { var sz = ZN.SEASONS.filter(function (x) { return x.id === r.season; })[0]; rows.push([sz.tokenName + ' collected', sz.token + ' ' + r.tokens]); }
     rows.push(['Survivor XP', '+' + fmt(accXp)]);

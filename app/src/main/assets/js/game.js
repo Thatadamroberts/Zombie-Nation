@@ -30,6 +30,7 @@
     // game modes: 'campaign' (default), 'rush' (Boss Rush) or 'stand' (Last Stand)
     this.mode = opts.mode || 'campaign';
     this.rushQueue = opts.rushQueue || []; this.rushIdx = 0; this.downed = [];
+    this.hardcore = !!opts.hardcore;
     this.waveDur = (this.waves === 1 ? ZN.FIRST_WAVE_DURATION : ZN.WAVE_DURATION) * (this.express ? ZN.EXPRESS.waveTime : 1) * (opts.mode === 'stand' ? 0.75 : 1);
     this.bossPhase = false; this.boss = null; this.victory = false; this.ended = false; this.endT = 0;
     this.spawnAcc = 0; this.swarmT = 18;
@@ -54,6 +55,7 @@
     this.shake = 0; this.slowT = 0; this.timers = [];
     this.mods = {}; var g0 = this;
     (opts.mods || []).forEach(function (m) { g0.mods[m] = true; });
+    if (this.hardcore) this.mods.noHeal = true;   // no health pickups or regeneration
     this.damageTaken = 0; this.evolvedIds = [];
     this.buffs = {}; this.particles = []; this.buffCd = 8; this.dustT = 0;
     this.trait = opts.trait || ZN.traitFor(opts.county); this.traitT = 12; this.hazards = []; this.miniIdx = 0; this.midMini = false;
@@ -68,7 +70,8 @@
     this.rerolls = shp.reroll || 0; this.skips = shp.skip || 0; this.banishes = shp.banish || 0; this.banished = {};
     this.computeStats();
     this.player.hp = this.stat.maxHp;
-    this.revivals = this.stat.revival;
+    this.revivals = this.hardcore ? 0 : this.stat.revival;   // Hardcore: one life
+    this.hcHp = this.hardcore ? this.player.hp : null;
     var startW = this.char.start;
     if (this.mods.pistolOnly || !ZN.weaponInEra(startW, this.era)) startW = this.eraDef.startWeapon;
     this.addWeapon(startW);
@@ -108,7 +111,7 @@
     s.block = Math.min(s.block, 0.5);
     var old = this.stat;
     this.stat = s;
-    if (old && s.maxHp > old.maxHp) this.player.hp += s.maxHp - old.maxHp;
+    if (old && s.maxHp > old.maxHp) { this.player.hp += s.maxHp - old.maxHp; if (this.hcHp != null) this.hcHp += s.maxHp - old.maxHp; }
     this.player.hp = Math.min(this.player.hp, s.maxHp);
   };
 
@@ -309,11 +312,14 @@
   G.start = function () {
     var g = this; this.last = performance.now();
     var tr = ZN.TRAITS[this.trait];
+    if (this.mode === 'roulette') this.rouletteSpin();
     if (this.mode === 'rush') {
       this.bossPhase = true; this.pendingLevels += 4;
       this.timers.push({ at: 2.5, fn: function () { g.nextRushBoss(); } });
     }
     if (this.mode === 'rush') this.banner('🏆 BOSS RUSH', this.rushQueue.length + ' bosses, back to back. Pick your starting upgrades!');
+    else if (this.mode === 'roulette') this.banner('🎰 WEAPON ROULETTE', this.county.name + ': your weapons change every wave!');
+    else if (this.hardcore) this.banner('💀 HARDCORE', this.county.name + ': one life, no healing, double rewards');
     else if (this.mode === 'stand') this.banner('🛡️ LAST STAND', this.county.name + ': endless waves. How long can you hold?');
     else if (this.express) this.banner('🚂 ZOMBIES EXPRESS', this.county.name + ': double the horde, and the boss arrives sooner!');
     else this.banner(this.county.name.toUpperCase(), tr.icon + ' ' + tr.name + ': ' + tr.desc);
@@ -435,6 +441,7 @@
     if (this.waveIdx < this.waves - 1) {
       this.waveIdx++; this.waveTime = 0; this.waveDur = ZN.WAVE_DURATION * (this.express ? ZN.EXPRESS.waveTime : 1) * (this.mode === 'stand' ? 0.75 : 1);
       ZN.Audio.play('wave'); ZN.Music.intensity(this.musicIntensity());
+      if (this.mode === 'roulette') this.rouletteSpin();
       var newMod = this.updateWaveMods();
       this.spawnMini(this.mode === 'stand' ? 'WAVE ' + (this.waveIdx + 1) : 'WAVE ' + (this.waveIdx + 1) + ' / ' + this.waves);
       if (newMod) {
@@ -455,6 +462,29 @@
       var bossScale = ((this.waves === 1 ? 0.8 : 1) + 0.15 * this.waves) * (this.mods.bigBoss ? 2 : 1) * (1 + Math.min(this.tier, 25) * 0.045) * (this.express ? ZN.EXPRESS.bossHp : 1);
       this.spawnBossFight(bossScale, 'Slay the horde boss to liberate ' + this.county.name);
     }
+  };
+
+  // Weapon Roulette: every weapon becomes a random one from this era at the same level (evolved stays evolved)
+  G.rouletteSpin = function () {
+    var g = this, unlocked = ZN.Save.unlockedSet(), held = {};
+    var plain = [], evolved = [];
+    Object.keys(ZN.WEAPONS).forEach(function (id) {
+      var d = ZN.WEAPONS[id];
+      if (!ZN.weaponInEra(id, g.era) || d.season) return;
+      if (d.evolved) evolved.push(id); else if (unlocked[id]) plain.push(id);
+    });
+    var names = [];
+    this.weapons = this.weapons.map(function (w) {
+      var src = ZN.WEAPONS[w.id].evolved ? evolved : plain;
+      var choices = src.filter(function (id) { return id !== w.id && !held[id]; });
+      if (!choices.length) { held[w.id] = 1; return w; }
+      var id = choices[(Math.random() * choices.length) | 0], d = ZN.WEAPONS[id];
+      held[id] = 1; names.push(d.icon);
+      return { id: id, level: Math.min(w.level, d.max), t: 0.4, s: {} };
+    });
+    if (this.opts.onBuff) this.opts.onBuff(this);
+    var g2 = this;
+    this.timers.push({ at: this.time + (this.waveIdx ? 1.6 : 0.2), fn: function () { g2.banner('🎰 WEAPON ROULETTE', 'Your new arsenal: ' + names.join(' ')); ZN.Audio.play('buff'); } });
   };
 
   // spawn the current bossKey with its escort squad, banner and music
@@ -926,7 +956,7 @@
       ZN.Audio.play(ROBOT[e.type] ? 'smallBoom' : 'dieSquelch', 120);
     }
     this.effects.push({ kind: 'splat', x: e.x, y: e.y, r: e.r, t: 0, T: 0.5, color: def.color });
-    if (def.boss) { this.slowT = 1.4; this.juice(16, [100, 50, 200]); if (this.mode === 'campaign') this.winMission(); else this.bossDown(e); }
+    if (def.boss) { this.slowT = 1.4; this.juice(16, [100, 50, 200]); if (this.mode === 'campaign' || this.mode === 'roulette') this.winMission(); else this.bossDown(e); }
   };
 
   // Which death sound an enemy makes
@@ -950,6 +980,7 @@
 
   G.hurtPlayer = function (dmg) {
     var p = this.player;
+    if (this.hardcore) dmg *= ZN.MODES.hardcoreDmg;
     if (p.iframes > 0 || this.victory || this.buffs.invincible > 0) return;
     if (this.stat.block > 0 && Math.random() < this.stat.block) {
       if (this.texts.length < 70) this.texts.push({ x: p.x, y: p.y - 24, t: 0, v: 'BLOCK', color: '#ffd23a' });
@@ -1003,7 +1034,7 @@
     if (this.raf) cancelAnimationFrame(this.raf);
     this.opts.onEnd({ win: this.victory, kills: this.kills, coins: this.runCoins, xp: Math.round(this.runXp),
       level: this.player.level, time: this.time, wavesDone: this.victory ? this.waves : this.waveIdx,
-      mode: this.mode, downed: this.downed.slice(), rushTotal: this.rushQueue.length,
+      mode: this.mode, downed: this.downed.slice(), rushTotal: this.rushQueue.length, hardcore: this.hardcore,
       damageTaken: this.damageTaken, evolved: this.evolvedIds.slice(), bossKey: this.bossKey, buffs: this.buffsCollected || 0,
       tokens: this.runTokens, eventsDone: this.eventsDone, season: this.season ? this.season.id : null, regional: this.regionalKills || {} });
   };
@@ -1099,6 +1130,8 @@
       ZN.Audio.weapon(null);
     }
     ZN.runGameTimers(this);
+    // Hardcore: health can never climb back up (max-HP upgrades excepted, handled in computeStats)
+    if (this.hcHp != null) { if (this.player.hp > this.hcHp) this.player.hp = this.hcHp; else this.hcHp = this.player.hp; }
     if (this.pet && !this.victory) this.updatePet(dt);
     this.updateProjectiles(dt);
     this.updatePools(dt);

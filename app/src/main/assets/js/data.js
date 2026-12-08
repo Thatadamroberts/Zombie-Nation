@@ -6,7 +6,8 @@ ZN.MAX_WAVES = 20;          // waves cap so late-game missions stay a sensible l
 ZN.WAVE_DURATION = 40;      // seconds per wave
 // Zombies Express: a replay mode for liberated counties (double horde, bosses arrive sooner)
 // Boss Rush and Last Stand
-ZN.MODES = { rushUnlock: 5, rushBosses: 5, rushReward: 60, standUnlock: 10, standReward: 25 };
+ZN.MODES = { rushUnlock: 5, rushBosses: 5, rushReward: 60, standUnlock: 10, standReward: 25,
+  hardcoreUnlock: 15, hardcoreDmg: 1.0, hardcoreWin: 2, hardcoreLoss: 0.5, rouletteLevel: 10, rouletteBonus: 1.5 };
 ZN.EXPRESS = { unlockAt: 5, spawn: 2, cap: 1.6, waveTime: 0.55, bonus: 1.5, xp: 1.4, bossHp: 0.85 };
 ZN.FIRST_WAVE_DURATION = 60;
 ZN.THREAT_MISSIONS = 3;   // missions you have to defend a counter-attacked county
@@ -1287,6 +1288,12 @@ ZN.ERAS.modern.minis = Object.keys(ZN.MINIBOSSES).filter(function (k) { return Z
   ZN.ACHIEVEMENTS.push({ id: 'stand', icon: '🛡️', name: 'Last One Standing', desc: 'Survive {n} waves in a single Last Stand.',
     value: function (x) { var r = (x.records && x.records.stand) || {}, b = 0; for (var k in r) b = Math.max(b, r[k]); return b; },
     tiers: [[10, { coins: 800 }], [20, { coins: 3000 }], [30, { coins: 10000 }]] });
+  ZN.ACHIEVEMENTS.push({ id: 'hardcore', icon: '💀', name: 'Iron Will', desc: 'Win {n} Hardcore missions.',
+    value: function (x) { return x.stats.hardcoreWins || 0; },
+    tiers: [[1, { coins: 500 }], [10, { coins: 3000 }], [25, { coins: 10000 }]] });
+  ZN.ACHIEVEMENTS.push({ id: 'roulette', icon: '🎰', name: 'Lucky Spin', desc: 'Win {n} Weapon Roulette missions.',
+    value: function (x) { return x.stats.rouletteWins || 0; },
+    tiers: [[1, { coins: 400 }], [10, { coins: 2500 }], [25, { coins: 8000 }]] });
   ZN.ACHIEVEMENTS.push({ id: 'express', icon: '🚂', name: 'Express Delivery', desc: 'Win {n} Zombies Express replays.',
     value: function (x) { return x.stats.expressWins || 0; },
     tiers: [[1, { coins: 300 }], [10, { coins: 1500 }], [50, { coins: 6000 }]] });
